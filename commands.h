@@ -28,4 +28,15 @@ int evalCommand(char *c);
  */
 int parsePlayer(char *p, int black, int *type, int *depth);
 
+/**
+ * @brief zkontroluje a nastaví velikost pole
+ * 
+ * @param[in]   p       string parametru
+ * @param[out]  size    sem se vloží velikost pole
+ * 
+ * @retval  0   chybně zadaný parametr (není číslo, nebo není v rozsahu <4, 26>)
+ * @retval  1   vše proběhlo správně
+ */
+int parseSize(char *p, int *size);
+
 #endif

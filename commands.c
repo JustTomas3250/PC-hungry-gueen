@@ -55,3 +55,18 @@ int parsePlayer(char *p, int black, int *type, int *depth) {
     *depth = (int)d;
     return 1;
 }
+
+int parseSize(char *p, int *size) {
+    long s;     //pro přetypování size
+    char *end;  //koncový charakter u přetypování
+
+    errno = 0;
+    s = strtol(p, &end, 10);
+
+    if (end == p || *end != '\0' || errno == ERANGE || s < 4 || s > 26 || s % 2 != 0) {
+        return 0;
+    }
+
+    *size = (int)s;
+    return 1;
+}

@@ -6,15 +6,18 @@
 #include "commands.h"
 #include "errors.h"
 
-#define PLAYER_HUMAN 0
-#define PLAYER_MINIMAX 1
-#define DEFAULT_DEPTH 3
-#define DEFAULT_SIZE 8
+#define PLAYER_HUMAN 0      //identifikátor hráče s bílými
+#define PLAYER_MINIMAX 1    //identifikátor minimaxu s bílými
+
+#define DEFAULT_DEPTH 3     //základní hloubka minimaxu
+#define DEFAULT_SIZE 8      //základní velikost hrací plochy
 
 int main(int argc, char *argv[]) {
     int whitePieces = PLAYER_HUMAN; //kdo má bílé figurky (0 => člověk, 1 => minimax)1
     int depth = DEFAULT_DEPTH;      //hloubka minimaxu
-    //int size = DEFAULT_SIZE;
+    int size = DEFAULT_SIZE;        //velikost hrací plochy
+    FILE *outputFile;               //výstupní soubor
+    FILE *inputFile;                //vstupní soubor
 
     int commandNum = 0;             //číslo přečteného commandu
     char *param;                    //parametr příkazu
@@ -42,13 +45,27 @@ int main(int argc, char *argv[]) {
                     if (!parsePlayer(param, commandNum - 1, &whitePieces, &depth)) {
                         return paramsError(commandNum);
                     }
-                    commandNum = 0;
+                    break;
+                case 3: //size
+                    if (!parseSize(param, &size)) {
+                        return paramsError(commandNum);
+                    }
+                    break;
+                case 4: //o
+                    outputFile = fopen(param, "wb");
+                    if (!outputFile) {
+                        return paramsError(commandNum);
+                    }
+                    break;
+                case 5: //i
+                    inputFile = fopen(param, "rb");
+                    if (!inputFile) {
+                        return paramsError(commandNum);
+                    }
                     break;
             }
         }
     }
-
-    printf("%d, %d\n", whitePieces, depth);
 
     return EXIT_SUCCESS;
 }
