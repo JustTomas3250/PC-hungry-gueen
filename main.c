@@ -5,6 +5,7 @@
 
 #include "commands.h"
 #include "errors.h"
+#include "game.h"
 
 #define PLAYER_HUMAN 0      //identifikátor hráče s bílými
 #define PLAYER_MINIMAX 1    //identifikátor minimaxu s bílými
@@ -18,6 +19,8 @@ int main(int argc, char *argv[]) {
     int size = DEFAULT_SIZE;        //velikost hrací plochy
     FILE *outputFile;               //výstupní soubor
     FILE *inputFile;                //vstupní soubor
+
+    board *b;
 
     int commandNum = 0;             //číslo přečteného commandu
     char *param;                    //parametr příkazu
@@ -66,6 +69,17 @@ int main(int argc, char *argv[]) {
             }
         }
     }
+
+    b = initBoard(size);
+
+    if (!b) {
+        printf("Failed to create board\n");
+        return EXIT_FAILURE;
+    }
+
+    printBoard(b);
+
+    freeBoard(b);
 
     return EXIT_SUCCESS;
 }

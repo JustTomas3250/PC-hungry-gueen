@@ -1,7 +1,7 @@
 CC = gcc
 CFLAGS = -Wall -Wextra -g
-TARGET = dama
-OBJS = main.c commands.c errors.c
+TARGET = dama.exe
+OBJS = main.o commands.o errors.o game.o
 
 .PHONY: all clean
 all: $(TARGET)
