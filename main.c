@@ -14,7 +14,8 @@
 #define DEFAULT_SIZE 8      //základní velikost hrací plochy
 
 int main(int argc, char *argv[]) {
-    int whitePieces = PLAYER_HUMAN; //kdo má bílé figurky (0 => člověk, 1 => minimax)1
+    int whitePieces = PLAYER_HUMAN; //kdo má bílé figurky (0 => člověk, 1 => minimax)
+    int blackPieces = PLAYER_HUMAN; //kdo má černé figurky (0 => člověk, 1 => minimax)
     int depth = DEFAULT_DEPTH;      //hloubka minimaxu
     int size = DEFAULT_SIZE;        //velikost hrací plochy
     FILE *outputFile;               //výstupní soubor
@@ -22,9 +23,11 @@ int main(int argc, char *argv[]) {
 
     board *b;
 
+    int i;
     int commandNum = 0;             //číslo přečteného commandu
     char *param;                    //parametr příkazu
-    int i;
+    int onMove = 0;                 //kdo je na tahu (0 => bílý, 1 => černý)
+    int playOut;                    //výstupní hodnota po tahu (vysvětleno v game.h)
 
     for (i = 1; i < argc; i++) {
         if (!strncmp(argv[i], "-", 1)) {    //zpracování příkazů
@@ -42,10 +45,14 @@ int main(int argc, char *argv[]) {
                 *p = (unsigned char)tolower(*p);
             }
 
-            switch (commandNum) {
+            switch (commandNum) {   //zpracování parametrů příkazů
                 case 1: //pw
+                    if (!parsePlayer(param, 0, &whitePieces, &depth)) {
+                        return paramsError(commandNum);
+                    }
+                    break;
                 case 2: //pb
-                    if (!parsePlayer(param, commandNum - 1, &whitePieces, &depth)) {
+                    if (!parsePlayer(param, 1, &blackPieces, &depth)) {
                         return paramsError(commandNum);
                     }
                     break;
@@ -79,6 +86,26 @@ int main(int argc, char *argv[]) {
 
     printBoard(b);
 
+    while (1) { //1 cyklus = 1 tah
+        play(onMove ? blackPieces : whitePieces, onMove, b, &playOut);
+
+        if (playOut == 0) {
+            break;
+        }
+        else if (playOut == 1) {
+            printf("Invalid move!\n");
+            continue;
+        }
+        else if (playOut == 2) {
+            continue;
+        }
+
+        printBoard(b);
+        onMove = !onMove;
+    }
+
+    //úklid
+    
     freeBoard(b);
 
     return EXIT_SUCCESS;

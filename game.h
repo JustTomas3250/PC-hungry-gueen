@@ -51,4 +51,14 @@ void printBoard(board *b);
  */
 void freeBoard(board *b);
 
+/**
+ * @brief zpracovává tah
+ * 
+ * @param[in]   who     kdo je na tahu (hráč => 0, minimax => 1)
+ * @param[in]   pieces  jaké figurky hrají (bílé => 0, černé => 1)
+ * @param[in]   b       odkaz na hrací plochu
+ * @param[out]  out     číslo indikující jak tah dopadl (0 => použito "quit", 1 => chybný příkaz, 2 => použito "save", pokračuje stejný hráč, 3 => vše ok)
+ */
+void play(int who, int pieces, board *b, int *out);
+
 #endif
