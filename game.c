@@ -13,6 +13,8 @@
 #define BLACK_PIECES 1      //identifikátor černých kamenů
 
 field *cell(board *b, int r, int c) {
+    if (r < 0 || r >= b->size || c < 0 || c >= b->size) return NULL;    //mimo hrací plochu
+
     return &b->c[r * b->size + c];
 }
 
@@ -87,7 +89,7 @@ void printBoard(board *b) {
     }
     printSeparator(b->size);
     
-    printf(" ");
+    printf("  ");
     for (c = 0; c < b->size; c++) { //písmena sloupců
         printf("  %c ", (col + c));
     }
@@ -123,11 +125,13 @@ int checkCol(char c, board *b) {
  * 
  * @param[in]   input   string příkazu
  * @param[in]   b       odkaz na hrací plochu
+ * @param[out]  from    souřadnice, kde figurka je
+ * @param[out]  to      souřadnice, kam figurka chce
  * 
  * @retval  0   příkaz je zadán špatně
  * @retval  1   přikaz je zadán dobře
  */
-int checkMove(char *input, board *b) {
+int checkMoveCommand(char *input, board *b, int from[], int to[]) {
     long r;     //pro přetypování řádky
     char *end;  //další znak za číslem
 
@@ -135,6 +139,7 @@ int checkMove(char *input, board *b) {
     if (!checkCol(input[0], b)) {
         return 0;
     }
+    from[1] = input[0] - 97;
 
     //kontrola prvního řádku + "-"
     input += 1;
@@ -143,12 +148,14 @@ int checkMove(char *input, board *b) {
     if (end == input || *end != '-' || errno == ERANGE || r < 1 || r > b->size) {
         return 0;
     }
+    from[0] = b->size - r;
 
     //kontrola druhého sloupce
     input = end + 1;
     if (!checkCol(input[0], b)) {
         return 0;
     }
+    to[1] = input[0] - 97;
 
     //kontrola druhého řádku a že za ním nic není
     input += 1;
@@ -157,12 +164,89 @@ int checkMove(char *input, board *b) {
     if (end == input || *end != '\0' || errno == ERANGE || r < 1 || r > b->size) {
         return 0;
     }
+    to[0] = b->size - r;
 
     return 1;
 }
 
+/**
+ * @brief dělá pohyb
+ * 
+ * @param[in]   b       odkaz na hrací plochu
+ * @param[in]   from    kde původně figurka byla
+ * @param[in]   to      kde figurka bude po pohybu
+ * @param[in]   capture zda se jedná jen o pohyb (0), nebo o braní (1)
+ */
+void makeMove(board *b, int from[], int to[], int capture) {
+    *cell(b, to[0], to[1]) = *cell(b, from[0], from[1]);
+    *cell(b, from[0], from[1]) = EMPTY;
+
+    if (capture) {
+        *cell(b, (from[0] + to[0]) / 2, (from[1] + to[1]) / 2) = EMPTY;
+    }
+}
+
+/**
+ * @brief kontroluje, zda pohyb je braní
+ * 
+ * @param[in]   b       odkaz na hrací plochu
+ * @param[in]   from    kde původně figurka byla
+ * @param[in]   to      kde figurka bude po pohybu
+ * @param[in]   piece   barva hráče, který je na tahu
+ * 
+ * @retval  0   tah není braní
+ * @retval  1   tah je braní
+ */
+int isTake(board *b, int from[], int to[], field piece) {
+    field opposite = piece == WHITE ? BLACK : WHITE;    //barva soupeře
+    int dir = piece == WHITE ? -2 : 2;      //směr, kterým figurka může jít
+    field *target = cell(b, to[0], to[1]);  //políčko, kam figurka dojde
+
+    if (!target) return 0;  //pokud je cílová pozice mimo hrací plochu
+
+    if (
+        to[0] - from[0] == dir &&                                           //správný směr vertikálně (a o 2)
+        abs(from[1] - to[1]) == 2 &&                                        //diagonálně o 2
+        *cell(b, from[0], from[1]) == piece &&                              //na startu je hráčova figurka
+        *target == EMPTY &&                                                 //v cíli je prázdno
+        *cell(b, (from[0] + to[0]) / 2, (from[1] + to[1]) / 2) == opposite  //uprostřed je protihráčova figurka
+    ) return 1;
+
+    return 0;
+}
+
+/**
+ * @brief zjišťuje, zda může hráč vzít nějakou figurku protihráči
+ * 
+ * @param[in]   b       odkaz na hrací plochu
+ * @param[in]   piece   barva hráče, který je na tahu
+ * 
+ * @retval  0   hráč nemůže vzít nic protihráči
+ * @retval  1   hráč má alespoň 1 tah, kdy vezme protihráči figurku
+ */
+int canTake(board *b, field piece) {
+    int r, c;   //row a column
+    int dir = piece == WHITE ? -2 : 2;  //směr, kterým figurka může jít
+
+    for (r = 0; r < b->size; r++) {
+        for (c = 0; c < b->size; c++) {
+            if (*cell(b, r, c) != piece) continue;
+
+            //zkusí obě možnosti každé bílé figurky
+            if (isTake(b, (int[]){r, c}, (int[]){r + dir, c + 2}, piece) || isTake(b, (int[]){r, c}, (int[]){r + dir, c - 2}, piece)) {
+                return 1;
+            }
+        }
+    }
+
+    return 0;
+}
+
 void play(int who, int pieces, board *b, int *out) {
     char input[BUFFER_SIZE];    //pro input uživatele
+    int from[] = {0, 0};        //kde figurka je
+    int to[] = {0, 0};          //kam figurka chce
+    field currPiece = (field)(pieces + 2);  //barva figurky podle field
 
     *out = 3;
 
@@ -211,7 +295,34 @@ void play(int who, int pieces, board *b, int *out) {
             return;
         }
 
-        if (checkMove(input, b)) {  //příkaz pohybu (<col><row>-<col><row>)
+        if (checkMoveCommand(input, b, from, to)) {  //příkaz pohybu (<col><row>-<col><row>)
+            if (*cell(b, from[0], from[1]) != currPiece) {  //zda je na startovním políčku správná figurka
+                *out = 1;
+                return;
+            }
+
+            if (*cell(b, to[0], to[1]) != EMPTY) {  //zda je v cíli prázdné políčko
+                *out = 1;
+                return;
+            }
+
+            if (canTake(b, currPiece)) {    //pokud hráč může vzít, musí něco vzít
+                if (isTake(b, from, to, currPiece)) {
+                    makeMove(b, from, to, 1);
+                }
+                else {  //pokud hráč zahrál cokoli, co není braní
+                    *out = 1;
+                    return;
+                }
+            }
+            else if (abs(from[1] - to[1]) == 1 && from[0] - to[0] == (pieces * -2 + 1)) { //posun figurky 
+                makeMove(b, from, to, 0);
+            }
+            else {
+                *out = 1;
+                return;
+            }
+
             return;
         }
 
