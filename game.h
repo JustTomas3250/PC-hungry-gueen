@@ -1,6 +1,15 @@
 #ifndef __GAME__
 #define __GAME__
 
+#define BUFFER_SIZE 20      //max velikost uživatelského vstupu
+#define PLAYER_HUMAN 0      //identifikátor hráče s bílými
+#define PLAYER_MINIMAX 1    //identifikátor minimaxu s bílými
+#define WHITE_PIECES 0      //identifikátor bílých kamenů
+#define BLACK_PIECES 1      //identifikátor černých kamenů
+
+#define DEFAULT_DEPTH 3     //základní hloubka minimaxu
+#define DEFAULT_SIZE 8      //základní velikost hrací plochy
+
 typedef enum {  //hodnoty buňky
     EMPTY = 0,  //prázdná buňka
     WHITE_CELL, //bílá buňka (nemůže na ní žádný kámen dostat)
@@ -45,7 +54,7 @@ board *initBoard(int size);
 void printBoard(board *b);
 
 /**
- * @brief uvolňuje paměť po proměnné board
+ * @brief uvolňuje paměť po hracím poli
  * 
  * @param[in]   b   hrací plocha
  */
@@ -59,6 +68,6 @@ void freeBoard(board *b);
  * @param[in]   b       odkaz na hrací plochu
  * @param[out]  out     číslo indikující jak tah dopadl (0 => použito "quit", 1 => chybný příkaz, 2 => použito "save", pokračuje stejný hráč, 3 => vše ok)
  */
-void play(int who, int pieces, board *b, int *out);
+void play(int who, int pieces, board *b, int *out, char *command);
 
 #endif

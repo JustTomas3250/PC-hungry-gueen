@@ -6,12 +6,6 @@
 
 #include "game.h"
 
-#define BUFFER_SIZE 20      //max velikost uživatelského vstupu
-#define PLAYER_HUMAN 0      //identifikátor hráče s bílými
-#define PLAYER_MINIMAX 1    //identifikátor minimaxu s bílými
-#define WHITE_PIECES 0      //identifikátor bílých kamenů
-#define BLACK_PIECES 1      //identifikátor černých kamenů
-
 field *cell(board *b, int r, int c) {
     if (r < 0 || r >= b->size || c < 0 || c >= b->size) return NULL;    //mimo hrací plochu
 
@@ -242,7 +236,7 @@ int canTake(board *b, field piece) {
     return 0;
 }
 
-void play(int who, int pieces, board *b, int *out) {
+void play(int who, int pieces, board *b, int *out, char *command) {
     char input[BUFFER_SIZE];    //pro input uživatele
     int from[] = {0, 0};        //kde figurka je
     int to[] = {0, 0};          //kam figurka chce
@@ -290,7 +284,6 @@ void play(int who, int pieces, board *b, int *out) {
         }
 
         if (!strcmp(input, "save")) {   //příkaz "save"
-            //save game
             *out = 2;
             return;
         }
@@ -309,6 +302,7 @@ void play(int who, int pieces, board *b, int *out) {
             if (canTake(b, currPiece)) {    //pokud hráč může vzít, musí něco vzít
                 if (isTake(b, from, to, currPiece)) {
                     makeMove(b, from, to, 1);
+                    strcpy(command, input);
                 }
                 else {  //pokud hráč zahrál cokoli, co není braní
                     *out = 1;
@@ -317,6 +311,7 @@ void play(int who, int pieces, board *b, int *out) {
             }
             else if (abs(from[1] - to[1]) == 1 && from[0] - to[0] == (pieces * -2 + 1)) { //posun figurky 
                 makeMove(b, from, to, 0);
+                strcpy(command, input);
             }
             else {
                 *out = 1;

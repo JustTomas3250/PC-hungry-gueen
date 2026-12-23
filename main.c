@@ -6,28 +6,25 @@
 #include "commands.h"
 #include "errors.h"
 #include "game.h"
-
-#define PLAYER_HUMAN 0      //identifikátor hráče s bílými
-#define PLAYER_MINIMAX 1    //identifikátor minimaxu s bílými
-
-#define DEFAULT_DEPTH 3     //základní hloubka minimaxu
-#define DEFAULT_SIZE 8      //základní velikost hrací plochy
+#include "files.h"
 
 int main(int argc, char *argv[]) {
     int whitePieces = PLAYER_HUMAN; //kdo má bílé figurky (0 => člověk, 1 => minimax)
     int blackPieces = PLAYER_HUMAN; //kdo má černé figurky (0 => člověk, 1 => minimax)
     int depth = DEFAULT_DEPTH;      //hloubka minimaxu
     int size = DEFAULT_SIZE;        //velikost hrací plochy
-    FILE *outputFile;               //výstupní soubor
+    FILE *outputFile = NULL;        //výstupní soubor
     FILE *inputFile;                //vstupní soubor
 
-    board *b;
+    board *b;                       //odkaz na hrací plochu
+    commands_t *c;                  //odkaz na list příkazů (pro ukládání do souboru)
 
     int i;
     int commandNum = 0;             //číslo přečteného commandu
     char *param;                    //parametr příkazu
     int onMove = 0;                 //kdo je na tahu (0 => bílý, 1 => černý)
     int playOut;                    //výstupní hodnota po tahu (vysvětleno v game.h)
+    char lastCommand[BUFFER_SIZE];  //poslední použitý příkaz (pouze pohyby)
 
     for (i = 1; i < argc; i++) {
         if (!strncmp(argv[i], "-", 1)) {    //zpracování příkazů
@@ -77,6 +74,8 @@ int main(int argc, char *argv[]) {
         }
     }
 
+    //vytvoření plochy a listu commandů
+
     b = initBoard(size);
 
     if (!b) {
@@ -84,20 +83,34 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
+    c = initCommands();
+
+    if (!c) {
+        printf("Failed to create command list\n");
+        freeBoard(b);
+        return EXIT_FAILURE;
+    }
+
     printBoard(b);
 
     while (1) { //1 cyklus = 1 tah
-        play(onMove ? blackPieces : whitePieces, onMove, b, &playOut);
+        play(onMove ? blackPieces : whitePieces, onMove, b, &playOut, lastCommand);
 
-        if (playOut == 0) {
+        if (playOut == 0) { //příkaz "quit"
             break;
         }
-        else if (playOut == 1) {
+        else if (playOut == 1) {    //naplatný příkaz
             printf("Invalid move!\n");
             continue;
         }
-        else if (playOut == 2) {
+        else if (playOut == 2) {    //příkaz "save"
+            if (!saveFile(c, outputFile, whitePieces, blackPieces, size, depth)) {
+                paramsError(4);
+            }
             continue;
+        }
+        else {  //příkazy pohybů
+            addCommand(c, lastCommand);
         }
 
         printBoard(b);
@@ -105,8 +118,9 @@ int main(int argc, char *argv[]) {
     }
 
     //úklid
-    
+
     freeBoard(b);
+    freeCommands(c);
 
     return EXIT_SUCCESS;
 }
