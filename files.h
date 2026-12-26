@@ -49,4 +49,15 @@ void freeCommands(commands_t *c);
  */
 int saveFile(commands_t *c, FILE *f, int white, int black, int size, int depth);
 
+/**
+ * @brief nahrání parametrů ze souboru
+ * 
+ * @param[in]   f       otevřený soubor, ze kterého se čte
+ * @param[out]  white   kdo hraje za bílé (0 => člověk, 1 => minimax)
+ * @param[out]  black   kdo hraje za černé (0 => člověk, 1 => minimax)
+ * @param[out]  depth   hloubka minimaxu
+ * @param[out]  size    velikost hrací plochy
+ */
+int readFileParams(FILE *f, int *white, int *black, int *depth, int *size);
+
 #endif

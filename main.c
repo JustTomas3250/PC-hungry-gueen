@@ -9,22 +9,24 @@
 #include "files.h"
 
 int main(int argc, char *argv[]) {
-    int whitePieces = PLAYER_HUMAN; //kdo má bílé figurky (0 => člověk, 1 => minimax)
-    int blackPieces = PLAYER_HUMAN; //kdo má černé figurky (0 => člověk, 1 => minimax)
-    int depth = DEFAULT_DEPTH;      //hloubka minimaxu
-    int size = DEFAULT_SIZE;        //velikost hrací plochy
-    FILE *outputFile = NULL;        //výstupní soubor
-    FILE *inputFile;                //vstupní soubor
+    int whitePieces = PLAYER_UNCHANGED; //kdo má bílé figurky (0 => člověk, 1 => minimax)
+    int blackPieces = PLAYER_UNCHANGED; //kdo má černé figurky (0 => člověk, 1 => minimax)
+    int depth = DEFAULT_DEPTH;          //hloubka minimaxu
+    int size = SIZE_UNCHANGED;          //velikost hrací plochy
+    FILE *outputFile = NULL;            //výstupní soubor
+    FILE *inputFile = NULL;             //vstupní soubor
 
-    board *b;                       //odkaz na hrací plochu
-    commands_t *c;                  //odkaz na list příkazů (pro ukládání do souboru)
+    board *b;                           //odkaz na hrací plochu
+    commands_t *c;                      //odkaz na list příkazů (pro ukládání do souboru)
 
     int i;
-    int commandNum = 0;             //číslo přečteného commandu
-    char *param;                    //parametr příkazu
-    int onMove = 0;                 //kdo je na tahu (0 => bílý, 1 => černý)
-    int playOut;                    //výstupní hodnota po tahu (vysvětleno v game.h)
-    char lastCommand[BUFFER_SIZE];  //poslední použitý příkaz (pouze pohyby)
+    int commandNum = 0;                 //číslo přečteného commandu
+    char *param;                        //parametr příkazu
+    int fileError = -1;                 //errory z input souboru
+    int onMove = 0;                     //kdo je na tahu (0 => bílý, 1 => černý)
+    int playing;                        //zda je na tahu člověk, nebo minimax (0 => člověk, 1 => minimax)
+    int playOut;                        //výstupní hodnota po tahu (vysvětleno v game.h)
+    char command[BUFFER_SIZE];          //input příkazu od uživatele (také pro zapisování příkazů do souboru)
 
     for (i = 1; i < argc; i++) {
         if (!strncmp(argv[i], "-", 1)) {    //zpracování příkazů
@@ -44,12 +46,12 @@ int main(int argc, char *argv[]) {
 
             switch (commandNum) {   //zpracování parametrů příkazů
                 case 1: //pw
-                    if (!parsePlayer(param, 0, &whitePieces, &depth)) {
+                    if (!parsePlayer(param, &whitePieces, &depth)) {
                         return paramsError(commandNum);
                     }
                     break;
                 case 2: //pb
-                    if (!parsePlayer(param, 1, &blackPieces, &depth)) {
+                    if (!parsePlayer(param, &blackPieces, &depth)) {
                         return paramsError(commandNum);
                     }
                     break;
@@ -74,8 +76,26 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    //vytvoření plochy a listu commandů
+    //parametry ze souboru
+    if (inputFile) {
+        fileError = readFileParams(inputFile, &whitePieces, &blackPieces, &depth, &size);
 
+        if (fileError > 0) {
+            return paramsError(fileError);
+        }
+    }
+
+    if (whitePieces == PLAYER_UNCHANGED) {
+        whitePieces = DEFAULT_PLAYER;
+    }
+    if (blackPieces == PLAYER_UNCHANGED) {
+        blackPieces = DEFAULT_PLAYER;
+    }
+    if (size == SIZE_UNCHANGED) {
+        size = DEFAULT_SIZE;
+    }
+
+    //vytvoření plochy a listu commandů
     b = initBoard(size);
 
     if (!b) {
@@ -94,23 +114,39 @@ int main(int argc, char *argv[]) {
     printBoard(b);
 
     while (1) { //1 cyklus = 1 tah
-        play(onMove ? blackPieces : whitePieces, onMove, b, &playOut, lastCommand);
+        playing = onMove ? blackPieces : whitePieces;
 
-        if (playOut == 0) { //příkaz "quit"
-            break;
-        }
-        else if (playOut == 1) {    //naplatný příkaz
-            printf("Invalid move!\n");
-            continue;
-        }
-        else if (playOut == 2) {    //příkaz "save"
-            if (!saveFile(c, outputFile, whitePieces, blackPieces, size, depth)) {
-                paramsError(4);
+        if (playing == PLAYER_HUMAN) {  //hraje člověk
+            printCommandLine(PLAYER_HUMAN, playing);
+
+            if (!readCommand(command)) {
+                break;
             }
-            continue;
+
+            playHuman(onMove, b, command, &playOut);
+
+            if (playOut == 0) { //příkaz "quit"
+                break;
+            }
+            else if (playOut == 1) {    //naplatný příkaz
+                printf("Invalid move!\n");
+                continue;
+            }
+            else if (playOut == 2) {    //příkaz "save"
+                if (!saveFile(c, outputFile, whitePieces, blackPieces, size, depth)) {
+                    paramsError(4);
+                }
+                continue;
+            }
+            else {  //příkazy pohybů
+                addCommand(c, command);
+            }
         }
-        else {  //příkazy pohybů
-            addCommand(c, lastCommand);
+        else {  //hraje minimax
+            printCommandLine(PLAYER_MINIMAX, playing);
+
+            //minimax
+            printf("\n");
         }
 
         printBoard(b);

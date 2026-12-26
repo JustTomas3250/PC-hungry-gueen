@@ -4,9 +4,7 @@
 #include <errno.h>
 
 #include "commands.h"
-
-#define PLAYER_HUMAN 0
-#define PLAYER_MINIMAX 1
+#include "game.h"
 
 int evalCommand(char *c) {
     if (!strcmp(c, "pw")) return 1;
@@ -18,23 +16,20 @@ int evalCommand(char *c) {
     return 0;
 }
 
-int parsePlayer(char *p, int black, int *type, int *depth) {
+int parsePlayer(char *p, int *type, int *depth) {
     char *comma;    //přijatý string od čárky dál (depth)
     int typeLen;    //délka prvního parametru před čárkou
     long d;         //pro přetypování depth
     char *end;      //koncový charakter u přetypování
-    int paramType;  //typ parametru, zda se má přidávat depth, nebo ne
 
     comma = strchr(p, ',');
     typeLen = comma ? (size_t)(comma - p) : strlen(p);
 
-    if (typeLen == 5 && !strncmp(p, "human", 5)) {  //přečtený typ je "human"
-        *type = black ? PLAYER_MINIMAX : PLAYER_HUMAN;
-        paramType = PLAYER_HUMAN;
+    if (typeLen == 5 && !strncmp(p, "human", 5)) {
+        *type = PLAYER_HUMAN;
     }
-    else if (typeLen == 7 && !strncmp(p, "minimax", 7)) {   //přečtený typ je "minimax"
-        *type = black ? PLAYER_HUMAN : PLAYER_MINIMAX;
-        paramType = PLAYER_MINIMAX;
+    else if (typeLen == 7 && !strncmp(p, "minimax", 7)) {
+        *type = PLAYER_MINIMAX;
     }
     else {
         return 0;
@@ -50,7 +45,7 @@ int parsePlayer(char *p, int black, int *type, int *depth) {
         return 0;
     }
 
-    if (paramType == PLAYER_HUMAN) return 1;
+    if (*type == PLAYER_HUMAN) return 1;
 
     *depth = (int)d;
     return 1;

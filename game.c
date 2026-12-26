@@ -97,6 +97,43 @@ void freeBoard(board *b) {
     free(b);
 }
 
+void printCommandLine(int who, int pieces) {
+    printf("(");
+    if (pieces == WHITE_PIECES) {
+        printf("white");
+    }
+    else {
+        printf("black");
+    }
+    printf(":");
+    if (who == PLAYER_HUMAN) {
+        printf("human");
+    }
+    else {
+        printf("minimax");
+    }
+    printf(")>");
+}
+
+int readCommand(char *command) {
+    if (!fgets(command, BUFFER_SIZE, stdin)) {    //input uživatele
+        return 0;
+    }
+
+    if (!strchr(command, '\n')) {     //input je větší než 20 charakterů (zbytek se zahodí)
+        int ch;
+        while ((ch = getchar()) != '\n' && ch != EOF);
+    }
+
+    command[strcspn(command, "\r\n")] = '\0';   //smazání enteru
+
+    for (unsigned char *p = (unsigned char *)command; *p; ++p) {  //case-insensitive
+        *p = (unsigned char)tolower(*p);
+    }
+
+    return 1;
+}
+
 /**
  * @brief kontroluje, zda existuje zadaný sloupec
  * 
@@ -236,94 +273,57 @@ int canTake(board *b, field piece) {
     return 0;
 }
 
-void play(int who, int pieces, board *b, int *out, char *command) {
-    char input[BUFFER_SIZE];    //pro input uživatele
+void playHuman(int pieces, board *b, char *command, int *out) {
+    *out = 3;
+
+    if (!strcmp(command, "quit")) { //příkaz "quit"
+        *out = 0;
+        return;
+    }
+
+    if (!strcmp(command, "save")) { //příkaz "save"
+        *out = 2;
+        return;
+    }
+
+    if (move(b, command, pieces)) { //příkaz pohybu (<col><row>-<col><row>)
+        return;
+    }
+
+    *out = 1;
+}
+
+int move(board *b, char *command, int pieces) {
     int from[] = {0, 0};        //kde figurka je
     int to[] = {0, 0};          //kam figurka chce
     field currPiece = (field)(pieces + 2);  //barva figurky podle field
 
-    *out = 3;
-
-    //výpis kdo hraje a jaká barva
-    printf("(");
-    if (pieces == WHITE_PIECES) {
-        printf("white");
+    if (!checkMoveCommand(command, b, from, to)) {  //jedná se o platný tah
+        return 0;
     }
-    else {
-        printf("black");
+
+    if (*cell(b, from[0], from[1]) != currPiece) {  //zda je na startovním políčku správná figurka
+        return 0;
     }
-    printf(":");
-    if (who == PLAYER_HUMAN) {
-        printf("human");
+
+    if (*cell(b, to[0], to[1]) != EMPTY) {  //zda je v cíli prázdné políčko
+        return 0;
     }
-    else {
-        printf("minimax");
+
+    if (canTake(b, currPiece)) {    //pokud hráč může vzít, musí něco vzít
+        if (isTake(b, from, to, currPiece)) {
+            makeMove(b, from, to, 1);
+        }
+        else {  //pokud hráč zahrál cokoli, co není braní
+            return 0;
+        }
     }
-    printf(")>");
-
-    if (who == PLAYER_HUMAN) { //hraje člověk
-        if (!fgets(input, BUFFER_SIZE, stdin)) {    //input uživatele
-            *out = 0;
-            return;
-        }
-
-        if (!strchr(input, '\n')) {     //input je větší než 20 charakterů (zbytek se zahodí)
-            int ch;
-            while ((ch = getchar()) != '\n' && ch != EOF);
-        }
-
-        input[strcspn(input, "\r\n")] = '\0';   //smazání enteru
-
-        for (unsigned char *p = (unsigned char *)input; *p; ++p) {  //case-insensitive
-            *p = (unsigned char)tolower(*p);
-        }
-
-        if (!strcmp(input, "quit")) {   //příkaz "quit"
-            *out = 0;
-            return;
-        }
-
-        if (!strcmp(input, "save")) {   //příkaz "save"
-            *out = 2;
-            return;
-        }
-
-        if (checkMoveCommand(input, b, from, to)) {  //příkaz pohybu (<col><row>-<col><row>)
-            if (*cell(b, from[0], from[1]) != currPiece) {  //zda je na startovním políčku správná figurka
-                *out = 1;
-                return;
-            }
-
-            if (*cell(b, to[0], to[1]) != EMPTY) {  //zda je v cíli prázdné políčko
-                *out = 1;
-                return;
-            }
-
-            if (canTake(b, currPiece)) {    //pokud hráč může vzít, musí něco vzít
-                if (isTake(b, from, to, currPiece)) {
-                    makeMove(b, from, to, 1);
-                    strcpy(command, input);
-                }
-                else {  //pokud hráč zahrál cokoli, co není braní
-                    *out = 1;
-                    return;
-                }
-            }
-            else if (abs(from[1] - to[1]) == 1 && from[0] - to[0] == (pieces * -2 + 1)) { //posun figurky 
-                makeMove(b, from, to, 0);
-                strcpy(command, input);
-            }
-            else {
-                *out = 1;
-                return;
-            }
-
-            return;
-        }
-
-        *out = 1;
+    else if (abs(from[1] - to[1]) == 1 && from[0] - to[0] == (pieces * -2 + 1)) { //posun figurky 
+        makeMove(b, from, to, 0);
     }
-    else {  //hraje minimax
-        //minimax
+    else {  //neplatný posun figurky
+        return 0;
     }
+
+    return 1;
 }

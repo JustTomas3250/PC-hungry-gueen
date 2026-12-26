@@ -19,14 +19,13 @@ int evalCommand(char *c);
  * @brief přiřadí hráče k barvě figurek, případně nastaví depth
  * 
  * @param[in]   p       string parametru
- * @param[in]   black   o jaké figurky se jedná (0 => white, 1 => black)
  * @param[out]  type    kdo má dané figurky
  * @param[out]  depth   sem se uloží hloubka minimaxu
  * 
  * @retval  0   chybně zadané parametry
  * @retval  1   vše proběhlo správně
  */
-int parsePlayer(char *p, int black, int *type, int *depth);
+int parsePlayer(char *p, int *type, int *depth);
 
 /**
  * @brief zkontroluje a nastaví velikost pole
