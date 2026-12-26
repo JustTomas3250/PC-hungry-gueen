@@ -23,7 +23,7 @@ int main(int argc, char *argv[]) {
     int commandNum = 0;                 //číslo přečteného commandu
     char *param;                        //parametr příkazu
     int fileError = -1;                 //errory z input souboru
-    int fileLineEnd;
+    int fileLineEnd;                    //konec řádky při načítání souboru
     int onMove = 0;                     //kdo je na tahu (0 => bílý, 1 => černý)
     int playing;                        //zda je na tahu člověk, nebo minimax (0 => člověk, 1 => minimax)
     int playOut;                        //výstupní hodnota po tahu (vysvětleno v game.h)
@@ -112,8 +112,8 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
-    if (fileError == 0) {
-        while (fgets(command, BUFFER_SIZE, inputFile)) {
+    if (fileError == 0) {   //v souboru je [game]
+        while (fgets(command, BUFFER_SIZE, inputFile)) {    //pohyby ze souboru
             fileLineEnd = strcspn(command, "\n\r");
             command[fileLineEnd] = '\0';
 
