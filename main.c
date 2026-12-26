@@ -23,6 +23,7 @@ int main(int argc, char *argv[]) {
     int commandNum = 0;                 //číslo přečteného commandu
     char *param;                        //parametr příkazu
     int fileError = -1;                 //errory z input souboru
+    int fileLineEnd;
     int onMove = 0;                     //kdo je na tahu (0 => bílý, 1 => černý)
     int playing;                        //zda je na tahu člověk, nebo minimax (0 => člověk, 1 => minimax)
     int playOut;                        //výstupní hodnota po tahu (vysvětleno v game.h)
@@ -111,24 +112,51 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
+    if (fileError == 0) {
+        while (fgets(command, BUFFER_SIZE, inputFile)) {
+            fileLineEnd = strcspn(command, "\n\r");
+            command[fileLineEnd] = '\0';
+
+            play(onMove, b, command, &playOut);
+
+            if (playOut == 0) { //příkaz "quit"
+                break;
+            }
+            else if (playOut == 1) {    //neplatný příkaz
+                return paramsError(10);
+            }
+            else if (playOut == 2) {    //příkaz "save"
+                if (!saveFile(c, outputFile, whitePieces, blackPieces, size, depth)) {
+                    return paramsError(4);
+                }
+                continue;
+            }
+            else {  //příkazy pohybů
+                addCommand(c, command);
+            }
+
+            onMove = !onMove;
+        }
+    }
+
     printBoard(b);
 
     while (1) { //1 cyklus = 1 tah
         playing = onMove ? blackPieces : whitePieces;
 
         if (playing == PLAYER_HUMAN) {  //hraje člověk
-            printCommandLine(PLAYER_HUMAN, playing);
+            printCommandLine(PLAYER_HUMAN, onMove);
 
             if (!readCommand(command)) {
                 break;
             }
 
-            playHuman(onMove, b, command, &playOut);
+            play(onMove, b, command, &playOut);
 
             if (playOut == 0) { //příkaz "quit"
                 break;
             }
-            else if (playOut == 1) {    //naplatný příkaz
+            else if (playOut == 1) {    //neplatný příkaz
                 printf("Invalid move!\n");
                 continue;
             }
@@ -143,7 +171,7 @@ int main(int argc, char *argv[]) {
             }
         }
         else {  //hraje minimax
-            printCommandLine(PLAYER_MINIMAX, playing);
+            printCommandLine(PLAYER_MINIMAX, onMove);
 
             //minimax
             printf("\n");

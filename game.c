@@ -273,7 +273,7 @@ int canTake(board *b, field piece) {
     return 0;
 }
 
-void playHuman(int pieces, board *b, char *command, int *out) {
+void play(int pieces, board *b, char *command, int *out) {
     *out = 3;
 
     if (!strcmp(command, "quit")) { //příkaz "quit"

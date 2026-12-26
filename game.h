@@ -83,14 +83,14 @@ void printCommandLine(int who, int pieces);
 int readCommand(char *command);
 
 /**
- * @brief zpracovává přikazy od člověka (quit, save, tah)
+ * @brief zpracovává přikazy (quit, save, tah)
  * 
  * @param[in]       pieces  jaké figurky hrají (bílé => 0, černé => 1)
  * @param[in]       b       odkaz na hrací plochu
  * @param[in]       command input přikazu od uživatele
  * @param[out]      out     číslo indikující jak tah dopadl (0 => použito "quit", 1 => chybný příkaz, 2 => použito "save", pokračuje stejný hráč, 3 => vše ok)
  */
-void playHuman(int pieces, board *b, char *command, int *out);
+void play(int pieces, board *b, char *command, int *out);
 
 /**
  * @brief zpracovává tahy od uživatele

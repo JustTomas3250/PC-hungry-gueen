@@ -18,6 +18,9 @@ int paramsError(int c) {
         case 5: //i
             printf("Invalid input file!\n");
             return 4;
+        case 10://neplatný tah při načítání ze souboru
+            printf("Invalid move!\n");
+            return 10;
     }
 
     return -1;
