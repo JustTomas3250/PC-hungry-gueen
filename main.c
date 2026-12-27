@@ -178,6 +178,19 @@ int main(int argc, char *argv[]) {
         }
 
         printBoard(b);
+
+        if (checkWin(b, onMove)) {
+            saveFile(c, outputFile, whitePieces, blackPieces, size, depth);
+
+            if (onMove) {
+                printf("White wins!\n");
+            }
+            else {
+                printf("Black wins!\n");
+            }
+            break;
+        }
+
         onMove = !onMove;
     }
 

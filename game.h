@@ -104,4 +104,15 @@ void play(int pieces, board *b, char *command, int *out);
  */
 int move(board *b, char *command, int pieces);
 
+/**
+ * @brief kontroluje, zda má soupeř na desce ještě nějaké figurky
+ * 
+ * @param[in]   b       odkaz na hrací plochu
+ * @param[in]   onMove  kdo právě zahrál tah (0 => bílý, 1 => černý)
+ * 
+ * @retval  0   soupeř ještě má figurky
+ * @retval  1   soupeř už žádné figurky nemá (vyhrál)
+ */
+int checkWin(board *b, int onMove);
+
 #endif

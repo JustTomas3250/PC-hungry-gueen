@@ -152,7 +152,7 @@ int checkCol(char c, board *b) {
 }
 
 /**
- * @brief kontroluje, zda je pohyb zadán správně
+ * @brief kontroluje, zda je pohyb zadán správně (pouze formátově, ne zda tam figurka opravdu může)
  * 
  * @param[in]   input   string příkazu
  * @param[in]   b       odkaz na hrací plochu
@@ -203,17 +203,21 @@ int checkMoveCommand(char *input, board *b, int from[], int to[]) {
 /**
  * @brief dělá pohyb
  * 
- * @param[in]   b       odkaz na hrací plochu
- * @param[in]   from    kde původně figurka byla
- * @param[in]   to      kde figurka bude po pohybu
- * @param[in]   capture zda se jedná jen o pohyb (0), nebo o braní (1)
+ * @param[in]   b               odkaz na hrací plochu
+ * @param[in]   from            kde původně figurka byla
+ * @param[in]   to              kde figurka bude po pohybu
+ * @param[in]   capture         zda se jedná jen o pohyb (0), o normální braní (1), nebo o braní dámou (2)
+ * @param[in]   pieceToCapture  pokud bere dáma, tento parametr nese souřadnice figurky, kterou dáma vyhodila
  */
-void makeMove(board *b, int from[], int to[], int capture) {
+void makeMove(board *b, int from[], int to[], int capture, int pieceToCapture[]) {
     *cell(b, to[0], to[1]) = *cell(b, from[0], from[1]);
     *cell(b, from[0], from[1]) = EMPTY;
 
-    if (capture) {
+    if (capture == 1) {
         *cell(b, (from[0] + to[0]) / 2, (from[1] + to[1]) / 2) = EMPTY;
+    }
+    else if (capture == 2) {
+        *cell(b, pieceToCapture[0], pieceToCapture[1]) = EMPTY;
     }
 }
 
@@ -229,19 +233,155 @@ void makeMove(board *b, int from[], int to[], int capture) {
  * @retval  1   tah je braní
  */
 int isTake(board *b, int from[], int to[], field piece) {
-    field opposite = piece == WHITE ? BLACK : WHITE;    //barva soupeře
-    int dir = piece == WHITE ? -2 : 2;      //směr, kterým figurka může jít
-    field *target = cell(b, to[0], to[1]);  //políčko, kam figurka dojde
+    field opposite = piece == WHITE ? BLACK : WHITE;                    //barva soupeře
+    field oppositeQueen = piece == WHITE ? BLACK_QUEEN : WHITE_QUEEN;   //soupeřova dáma
+    field middle;                                                       //prostřední políčko s figurkou, která se bere
+    int dir = piece == WHITE ? -2 : 2;                                  //směr, kterým figurka může jít
+    field *target = cell(b, to[0], to[1]);                              //políčko, kam figurka dojde
 
     if (!target) return 0;  //pokud je cílová pozice mimo hrací plochu
+
+    middle = *cell(b, (from[0] + to[0]) / 2, (from[1] + to[1]) / 2);
 
     if (
         to[0] - from[0] == dir &&                                           //správný směr vertikálně (a o 2)
         abs(from[1] - to[1]) == 2 &&                                        //diagonálně o 2
         *cell(b, from[0], from[1]) == piece &&                              //na startu je hráčova figurka
         *target == EMPTY &&                                                 //v cíli je prázdno
-        *cell(b, (from[0] + to[0]) / 2, (from[1] + to[1]) / 2) == opposite  //uprostřed je protihráčova figurka
-    ) return 1;
+        (middle == opposite || middle == oppositeQueen)                     //uprostřed je protihráčova figurka
+    ) {
+        return 1;
+    }
+
+    return 0;
+}
+
+/**
+ * @brief kontroluje, zda když se dáma posouvá, nemá v cestě nějaké figurky
+ * 
+ * @param[in]   b       odkaz na hrací plochu
+ * @param[in]   from    odkud se dáma posouvá
+ * @param[in]   to      kam dáma chce
+ * 
+ * @retval  0   cesta není volná
+ * @retval  1   cesta je volná
+ */
+int isPathClear(board *b, int from[], int to[]) {
+    int dr = to[0] > from[0] ? 1 : -1;  //svislý směr
+    int dc = to[1] > from[1] ? 1 : -1;  //vodorovný směr
+    int dist = abs(to[0] - from[0]);    //vzdálenost bodů
+    int i;                              //pro cyklus
+
+    for (i = 1; i < dist; i++) {
+        if (*cell(b, from[0] + i * dr, from[1] + i * dc) != EMPTY) {    //pokud není políčko prázdné
+            return 0;
+        }
+    }
+
+    return 1;
+}
+
+/**
+ * @brief kontroluje, zda se jedná o pohyb královny (diagonálně)
+ * 
+ * @param[in]   from    odkud se hýbe
+ * @param[in]   to      kam se hýbe
+ * 
+ * @retval  0   pohyb není diagonální
+ * @retval  1   ano, je to diagonální pohyb
+ */
+int isQueenMove(int from[], int to[]) {
+    int diff[] = {from[0] - to[0], from[1] - to[1]};
+
+    if (abs(diff[0]) == abs(diff[1]))
+        return 1;
+    return 0;
+}
+
+/**
+ * @brief zda se jedná o braní dámou
+ * 
+ * @param[in]   b           odkaz na hrací plochu
+ * @param[in]   from        odkud dáma jede
+ * @param[in]   to          kam se dáma posouvá
+ * @param[in]   queen       o jakou barvu dámy se jedná
+ * @param[out]  oppPiece    pozice figurky protihráče, kterou dáma bere
+ * 
+ * @retval  0   toto není tah braní dámou
+ * @retval  1   jedná se o tah braní dámou
+ */
+int isQueenTake(board *b, int from[], int to[], field queen, int oppPiece[]) {
+    field *target = cell(b, to[0], to[1]);                                  //políčko, kam figurka dojde
+    int diff[] = {to[0] - from[0], to[1] - from[1]};                        //směrový vektor, kam se dáma posouvá
+    int dist = abs(diff[0]);                                                //vzdálenost, o kolik se posouvá
+    int i;
+    int countPieces = 0;                                                    //počet figurek, které dáma přeskočí
+    field piece;                                                            //odkaz na políčko, které dáma přeskakovala
+    field opposite = queen == WHITE_QUEEN ? BLACK : WHITE;                  //barva soupeře
+    field oppositeQueen = queen == WHITE_QUEEN ? BLACK_QUEEN : WHITE_QUEEN; //barva soupeřovi dámy
+
+    if (!target) return 0;  //pokud je cílová pozice mimo hrací plochu
+
+    if (
+        isQueenMove(from, to) &&                //je to pohyb dámou
+        *cell(b, from[0], from[1]) == queen &&  //na startu je hráčova dáma
+        *target == EMPTY                        //cíl je prázdný
+    ) {
+        diff[0] /= dist;
+        diff[1] /= dist;
+
+        for (i = 1; i < dist; i++) {    //projede všechny políčka, která dáma přeskočila
+            piece = *cell(b, from[0] + i * diff[0], from[1] + i * diff[1]);
+
+            if (piece == opposite || piece == oppositeQueen) {  //pokud je na daném políčku soupeř
+                if (oppPiece) { //pozice políčka
+                    oppPiece[0] = from[0] + i * diff[0];
+                    oppPiece[1] = from[1] + i * diff[1];
+                }
+                countPieces++;
+            }
+            else if (piece == queen || piece == queen - 2) {    //přeskočila svou figurku (to nemůže)
+                return 0;
+            }
+        }
+
+        if (countPieces == 1) {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief zjišťuje, zda hráčovi dámy mohou vzít nějakou figurku protihráči
+ * 
+ * @param[in]   b       odkaz na hrací plochu
+ * @param[in]   queen   barva hráčovi figurky
+ * 
+ * @retval  0   žádná dáma nemá možnost cokoli vzít
+ * @retval  1   existuje alespoň jeden pohyb nějakou dámou, kde dáma vezme
+ */
+int queenCanTake(board *b, field queen) {
+    int r, c;   //row a column
+    int i;
+
+    for (r = 0; r < b->size; r++) {
+        for (c = 0; c < b->size; c++) {
+            if (*cell(b, r, c) != queen) continue;
+
+            for (i = 2; i < b->size; i++) {
+                if (
+                    isQueenTake(b, (int[]){r, c}, (int[]){r + i, c + i}, queen, NULL) ||
+                    isQueenTake(b, (int[]){r, c}, (int[]){r + i, c - i}, queen, NULL) ||
+                    isQueenTake(b, (int[]){r, c}, (int[]){r - i, c + i}, queen, NULL) ||
+                    isQueenTake(b, (int[]){r, c}, (int[]){r - i, c - i}, queen, NULL)
+                ) {
+                    return 1;
+                }
+            }
+        }
+    }
 
     return 0;
 }
@@ -263,7 +403,7 @@ int canTake(board *b, field piece) {
         for (c = 0; c < b->size; c++) {
             if (*cell(b, r, c) != piece) continue;
 
-            //zkusí obě možnosti každé bílé figurky
+            //zkusí obě možnosti každé figurky dané barvy
             if (isTake(b, (int[]){r, c}, (int[]){r + dir, c + 2}, piece) || isTake(b, (int[]){r, c}, (int[]){r + dir, c - 2}, piece)) {
                 return 1;
             }
@@ -294,15 +434,17 @@ void play(int pieces, board *b, char *command, int *out) {
 }
 
 int move(board *b, char *command, int pieces) {
-    int from[] = {0, 0};        //kde figurka je
-    int to[] = {0, 0};          //kam figurka chce
+    int from[] = {0, 0};                    //kde figurka je
+    int to[] = {0, 0};                      //kam figurka chce
     field currPiece = (field)(pieces + 2);  //barva figurky podle field
+    field queen = (field)(currPiece + 2);   //hráčova dáma
+    int oppPiece[] = {0, 0};                //pozice figurky protihráče, pokud hráčova dáma bere
 
     if (!checkMoveCommand(command, b, from, to)) {  //jedná se o platný tah
         return 0;
     }
 
-    if (*cell(b, from[0], from[1]) != currPiece) {  //zda je na startovním políčku správná figurka
+    if (*cell(b, from[0], from[1]) != currPiece && *cell(b, from[0], from[1]) != queen) {  //zda je na startovním políčku správná figurka
         return 0;
     }
 
@@ -310,20 +452,58 @@ int move(board *b, char *command, int pieces) {
         return 0;
     }
 
-    if (canTake(b, currPiece)) {    //pokud hráč může vzít, musí něco vzít
-        if (isTake(b, from, to, currPiece)) {
-            makeMove(b, from, to, 1);
-        }
-        else {  //pokud hráč zahrál cokoli, co není braní
+    if (queenCanTake(b, queen)) {   //nějaká dáma může brát
+        if (!isQueenTake(b, from, to, queen, oppPiece)) {
             return 0;
         }
+        makeMove(b, from, to, 2, oppPiece);
+    }
+    else if (canTake(b, currPiece)) {    //pokud hráč může vzít jinak než dámou
+        if (!isTake(b, from, to, currPiece)) {
+            return 0;
+        }
+        makeMove(b, from, to, 1, NULL);
+    }
+    else if (*cell(b, from[0], from[1]) == queen) {     //posun dámy
+        if (!isQueenMove(from, to) || !isPathClear(b, from, to)) {
+            return 0;
+        }
+        makeMove(b, from, to, 0, NULL);
     }
     else if (abs(from[1] - to[1]) == 1 && from[0] - to[0] == (pieces * -2 + 1)) { //posun figurky 
-        makeMove(b, from, to, 0);
+        makeMove(b, from, to, 0, NULL);
     }
     else {  //neplatný posun figurky
         return 0;
     }
 
+    //pokud je figurka na poslední pozici hrací plochy, přemnění se na dámu
+    if (currPiece == WHITE) {
+        if (to[0] == 0) {
+            *cell(b, to[0], to[1]) = WHITE_QUEEN;
+        }
+    }
+    else {
+        if (to[0] == b->size - 1) {
+            *cell(b, to[0], to[1]) = BLACK_QUEEN;
+        }
+    }
+
+    return 1;
+}
+
+int checkWin(board *b, int onMove) {
+    int r, c;                                   //řádek a sloupec plochy
+    field opposite = onMove ? WHITE : BLACK;    //barva protihráče
+    field oppQueen = opposite + 2;              //dáma protihráče
+
+    for (r = 0; r < b->size; r++) {
+        for (c = 0; c < b->size; c++) {
+            if (*cell(b, r, c) == opposite || *cell(b, r, c) == oppQueen) { //nalezla se alespoň jedna protihráčova figurka
+                return 0;
+            }
+        }
+    }
+    
     return 1;
 }
