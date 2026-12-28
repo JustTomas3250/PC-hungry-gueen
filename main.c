@@ -27,6 +27,8 @@ int main(int argc, char *argv[]) {
     int playOut;                                            //výstupní hodnota po tahu (vysvětleno v game.h)
     char command[BUFFER_SIZE];                              //input příkazu od uživatele (také pro zapisování příkazů do souboru)
     int gameEnd = 0;                                        //konec programu (1 => příkaz "quit", 2 => výhra jednoho z hráčů, 3 => remíza)
+    int drawMoves = 0;                                      //počet pohybů bez proměny v dámu nebo braní
+    int maxDrawMoves;                                       //po tomto počtu tahů bez proměny v dámu nebo braní je hra remíza
 
     for (i = 1; i < argc; i++) {
         if (!strncmp(argv[i], "-", 1)) {    //zpracování příkazů
@@ -110,12 +112,14 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
+    maxDrawMoves = 2 * size * size;
+
     if (fileError == 0) {   //v souboru je [game]
         while (fgets(command, BUFFER_SIZE, inputFile)) {    //pohyby ze souboru
             fileLineEnd = strcspn(command, "\n\r");
             command[fileLineEnd] = '\0';
 
-            play(onMove, b, command, &playOut);
+            play(onMove, b, command, &playOut, &drawMoves);
 
             if (playOut == 0) { //příkaz "quit"
                 gameEnd = 1;
@@ -138,7 +142,7 @@ int main(int argc, char *argv[]) {
                 gameEnd = 2;
                 break;
             }
-            else if (checkDraw(b, !onMove)) {
+            else if (checkDraw(b, onMove) || drawMoves >= maxDrawMoves) {
                 gameEnd = 3;
                 break;
             }
@@ -159,7 +163,7 @@ int main(int argc, char *argv[]) {
                 break;
             }
 
-            play(onMove, b, command, &playOut);
+            play(onMove, b, command, &playOut, &drawMoves);
 
             if (playOut == 0) { //příkaz "quit"
                 gameEnd = 1;
@@ -192,8 +196,8 @@ int main(int argc, char *argv[]) {
             gameEnd = 2;
             break;
         }
-        else if (checkDraw(b, onMove)) {
-            gameEnd = 2;
+        else if (checkDraw(b, onMove) || drawMoves >= maxDrawMoves) {
+            gameEnd = 3;
             break;
         }
 

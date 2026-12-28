@@ -413,7 +413,7 @@ int canTake(board *b, field piece) {
     return 0;
 }
 
-void play(int pieces, board *b, char *command, int *out) {
+void play(int pieces, board *b, char *command, int *out, int *draw) {
     *out = 3;
 
     if (!strcmp(command, "quit")) { //příkaz "quit"
@@ -426,14 +426,14 @@ void play(int pieces, board *b, char *command, int *out) {
         return;
     }
 
-    if (move(b, command, pieces)) { //příkaz pohybu (<col><row>-<col><row>)
+    if (move(b, command, pieces, draw)) { //příkaz pohybu (<col><row>-<col><row>)
         return;
     }
 
     *out = 1;
 }
 
-int move(board *b, char *command, int pieces) {
+int move(board *b, char *command, int pieces, int *draw) {
     int from[] = {0, 0};                    //kde figurka je
     int to[] = {0, 0};                      //kam figurka chce
     field currPiece = (field)(pieces + 2);  //barva figurky podle field
@@ -457,21 +457,25 @@ int move(board *b, char *command, int pieces) {
             return 0;
         }
         makeMove(b, from, to, 2, oppPiece);
+        *draw = 0;
     }
     else if (canTake(b, currPiece)) {    //pokud hráč může vzít jinak než dámou
         if (!isTake(b, from, to, currPiece)) {
             return 0;
         }
         makeMove(b, from, to, 1, NULL);
+        *draw = 0;
     }
     else if (*cell(b, from[0], from[1]) == queen) {     //posun dámy
         if (!isQueenMove(from, to) || !isPathClear(b, from, to)) {
             return 0;
         }
         makeMove(b, from, to, 0, NULL);
+        *draw++;
     }
     else if (abs(from[1] - to[1]) == 1 && from[0] - to[0] == (pieces * -2 + 1)) { //posun figurky 
         makeMove(b, from, to, 0, NULL);
+        draw++;
     }
     else {  //neplatný posun figurky
         return 0;
@@ -481,11 +485,13 @@ int move(board *b, char *command, int pieces) {
     if (currPiece == WHITE) {
         if (to[0] == 0) {
             *cell(b, to[0], to[1]) = WHITE_QUEEN;
+            *draw = 0;
         }
     }
     else {
         if (to[0] == b->size - 1) {
             *cell(b, to[0], to[1]) = BLACK_QUEEN;
+            *draw = 0;
         }
     }
 

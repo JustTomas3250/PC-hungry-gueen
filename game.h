@@ -85,12 +85,13 @@ int readCommand(char *command);
 /**
  * @brief zpracovává přikazy (quit, save, tah)
  * 
- * @param[in]       pieces  jaké figurky hrají (bílé => 0, černé => 1)
- * @param[in]       b       odkaz na hrací plochu
- * @param[in]       command input přikazu od uživatele
- * @param[out]      out     číslo indikující jak tah dopadl (0 => použito "quit", 1 => chybný příkaz, 2 => použito "save", pokračuje stejný hráč, 3 => vše ok)
+ * @param[in]   pieces  jaké figurky hrají (bílé => 0, černé => 1)
+ * @param[in]   b       odkaz na hrací plochu
+ * @param[in]   command input přikazu od uživatele
+ * @param[out]  out     číslo indikující jak tah dopadl (0 => použito "quit", 1 => chybný příkaz, 2 => použito "save", pokračuje stejný hráč, 3 => vše ok)
+ * @param[out]  draw    počet tahů bez braní, nebo proměnu v dámu
  */
-void play(int pieces, board *b, char *command, int *out);
+void play(int pieces, board *b, char *command, int *out, int *draw);
 
 /**
  * @brief zpracovává tahy od uživatele
@@ -98,11 +99,12 @@ void play(int pieces, board *b, char *command, int *out);
  * @param[in]   b       odkaz na hrací plochu
  * @param[in]   command input příkazu od uživatele
  * @param[in]   pieces  jaké figurky hrají (bílé => 0, černé => 1)
+ * @param[out]  draw    počet tahů bez braní, nebo proměnu v dámu
  * 
  * @retval  0   příkaz není tah, nebo je neplatný
  * @retval  1   příkaz je správný a vykonal se
  */
-int move(board *b, char *command, int pieces);
+int move(board *b, char *command, int pieces, int *draw);
 
 /**
  * @brief kontroluje, zda má soupeř na desce ještě nějaké figurky
