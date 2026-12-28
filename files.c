@@ -51,34 +51,46 @@ void freeCommands(commands_t *c) {
     }
 }
 
-int saveFile(commands_t *c, FILE *f, int white, int black, int size, int depth) {
-    char *pwpb[] = {"pw", "pb"};
-    int wb[] = {white, black};
-    int i;
+int saveFile(commands_t *c, char *name, int pieces[], int size, int depth[]) {
+    char *pwpb[] = {"pw", "pb"};    //jména příkazů pw a pb pro zjednodušení
+    int i;                          //pomocná proměnná pro cykly
+    int ok;                         //zda zapisování proběhlo dobře
+    FILE *f;                        //soubor, do kterého se bude zapisovat
 
-    if (!f) return 0;
+    if (!name) {    //nebyl zadán parametr -o
+        return 0;
+    }
 
-    rewind(f);
+    f = fopen(name, "wb");
 
-    for (i = 0; i < 2; i++) {
-        if (!wb[i]) {
+    if (!f) {   //soubor se nemohl vytvořit
+        return 0;
+    }
+
+    for (i = 0; i < 2; i++) {   //příkazy pw a pb
+        if (!pieces[i]) {
             fprintf(f, "[%s human]\n", pwpb[i]);
         }
         else {
-            fprintf(f, "[%s human %d]\n", pwpb[i], depth);
+            fprintf(f, "[%s minimax,%d]\n", pwpb[i], depth[i]);
         }
     }
 
-    fprintf(f, "[size %d]\n[game]\n", size);
+    fprintf(f, "[size %d]\n[game]\n", size);    //velikost pole a příkaz [game]
 
-    for (c = c->next; c; c = c->next) {
+    for (c = c->next; c; c = c->next) { //jednotlivé tahy
         fprintf(f, "%s\n", c->value);
     }
 
-    return fflush(f) == 0 && !ferror(f);
+    ok = !ferror(f);
+    if (fclose(f) != 0) {
+        ok = 0;
+    }
+
+    return ok;
 }
 
-int readFileParams(FILE *f, int *white, int *black, int *depth, int *size) {
+int readFileParams(FILE *f, int pieces[], int depth[], int *size) {
     char input[BUFFER_SIZE];    //řádek souboru
     int end;                    //poslední znak přečteného řádku
     int temp;                   //pomocná proměnná pro zpracovaná data
@@ -98,12 +110,12 @@ int readFileParams(FILE *f, int *white, int *black, int *depth, int *size) {
         if (!strncmp(input, "[pw", 2)) { //pw
             input[end - 1] = '\0';
 
-            if (!parsePlayer(input + 4, &temp, depth)) {
+            if (!parsePlayer(input + 4, &temp, &depth[0])) {
                 return 1;
             }
 
-            if (*white == PLAYER_UNCHANGED) {   //nezměnilo se to parametry
-                *white = temp;
+            if (pieces[0] == PLAYER_UNCHANGED) {   //nezměnily to parametry
+                pieces[0] = temp;
             }
             continue;
         }
@@ -111,12 +123,12 @@ int readFileParams(FILE *f, int *white, int *black, int *depth, int *size) {
         if (!strncmp(input, "[pb", 2)) { //pb
             input[end - 1] = '\0';
 
-            if (!parsePlayer(input + 4, &temp, depth)) {
+            if (!parsePlayer(input + 4, &temp, &depth[1])) {
                 return 1;
             }
 
-            if (*black == PLAYER_UNCHANGED) {
-                *black = temp;
+            if (pieces[1] == PLAYER_UNCHANGED) {
+                pieces[1] = temp;
             }
             continue;
         }

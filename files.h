@@ -38,26 +38,24 @@ void freeCommands(commands_t *c);
  * @brief vytvoření souboru podle dané struktury
  * 
  * @param[in]   c       odkaz na list příkazů
- * @param[in]   f       otevřený soubor, do kterého se zapisuje
- * @param[in]   white   kdo hraje za bílé (0 => člověk, 1 => minimax)
- * @param[in]   black   kdo hraje za černé (0 => člověk, 1 => minimax)
+ * @param[in]   name    ceta k souboru, do kterého se zapisuje
+ * @param[in]   pieces  kdo hraje za které figurky (pozice 0: bílý, 1: černý) (0 => člověk, 1 => minimax)
  * @param[in]   size    velikost hrací plochy
- * @param[in]   depth   hloubka minimaxu
+ * @param[in]   depth   hloubka minimaxu (pozice 0: bílé figurky, 1: černé figurky)
  * 
  * @retval  0   zapsání se nepodařilo
  * @retval  1   vše ok
  */
-int saveFile(commands_t *c, FILE *f, int white, int black, int size, int depth);
+int saveFile(commands_t *c, char *name, int pieces[], int size, int depth[]);
 
 /**
  * @brief nahrání parametrů ze souboru
  * 
  * @param[in]   f       otevřený soubor, ze kterého se čte
- * @param[out]  white   kdo hraje za bílé (0 => člověk, 1 => minimax)
- * @param[out]  black   kdo hraje za černé (0 => člověk, 1 => minimax)
- * @param[out]  depth   hloubka minimaxu
+ * @param[in]   pieces  kdo hraje za které figurky (pozice 0: bílý, 1: černý) (0 => člověk, 1 => minimax)
+ * @param[out]  depth   hloubka minimaxu  (pozice 0: bílé figurky, 1: černé figurky)
  * @param[out]  size    velikost hrací plochy
  */
-int readFileParams(FILE *f, int *white, int *black, int *depth, int *size);
+int readFileParams(FILE *f, int pieces[], int depth[], int *size);
 
 #endif
