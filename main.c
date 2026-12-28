@@ -28,6 +28,7 @@ int main(int argc, char *argv[]) {
     int playing;                        //zda je na tahu člověk, nebo minimax (0 => člověk, 1 => minimax)
     int playOut;                        //výstupní hodnota po tahu (vysvětleno v game.h)
     char command[BUFFER_SIZE];          //input příkazu od uživatele (také pro zapisování příkazů do souboru)
+    int gameEnd = 0;                    //konec programu (1 => příkaz "quit", 2 => výhra jednoho z hráčů, 3 => remíza)
 
     for (i = 1; i < argc; i++) {
         if (!strncmp(argv[i], "-", 1)) {    //zpracování příkazů
@@ -120,6 +121,7 @@ int main(int argc, char *argv[]) {
             play(onMove, b, command, &playOut);
 
             if (playOut == 0) { //příkaz "quit"
+                gameEnd = 1;
                 break;
             }
             else if (playOut == 1) {    //neplatný příkaz
@@ -135,13 +137,24 @@ int main(int argc, char *argv[]) {
                 addCommand(c, command);
             }
 
+            if (checkWin(b, onMove)) {
+                saveFile(c, outputFile, whitePieces, blackPieces, size, depth);
+                gameEnd = 2;
+                break;
+            }
+            else if (checkDraw(b, !onMove)) {
+                saveFile(c, outputFile, whitePieces, blackPieces, size, depth);
+                gameEnd = 3;
+                break;
+            }
+
             onMove = !onMove;
         }
     }
 
     printBoard(b);
 
-    while (1) { //1 cyklus = 1 tah
+    while (!gameEnd) { //1 cyklus = 1 tah
         playing = onMove ? blackPieces : whitePieces;
 
         if (playing == PLAYER_HUMAN) {  //hraje člověk
@@ -154,6 +167,7 @@ int main(int argc, char *argv[]) {
             play(onMove, b, command, &playOut);
 
             if (playOut == 0) { //příkaz "quit"
+                gameEnd = 1;
                 break;
             }
             else if (playOut == 1) {    //neplatný příkaz
@@ -181,17 +195,21 @@ int main(int argc, char *argv[]) {
 
         if (checkWin(b, onMove)) {
             saveFile(c, outputFile, whitePieces, blackPieces, size, depth);
-
-            if (onMove) {
-                printf("White wins!\n");
-            }
-            else {
-                printf("Black wins!\n");
-            }
+            gameEnd = 2;
+            break;
+        }
+        else if (checkDraw(b, onMove)) {
+            saveFile(c, outputFile, whitePieces, blackPieces, size, depth);
+            gameEnd = 2;
             break;
         }
 
         onMove = !onMove;
+    }
+
+    switch (gameEnd){   //výpis konce programu
+        case 2: onMove ? printf("White wins!\n") : printf("Black wins!\n"); break;
+        case 3: printf("Draw!\n"); break;
     }
 
     //úklid

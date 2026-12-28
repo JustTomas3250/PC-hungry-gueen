@@ -507,3 +507,67 @@ int checkWin(board *b, int onMove) {
     
     return 1;
 }
+
+/**
+ * @brief zjišťuje, zda se může daná figurka pohnout
+ * 
+ * @param[in]   b       odkaz na hrací plochu
+ * @param[in]   piece   barva a typ dané figurky
+ * @param[in]   r       řádek, na kterém daná figurka je
+ * @param[in]   c       sloupec, na kterém daná figurka je
+ * 
+ * @retval  0   figurka se nemůže pohnout (nebo to není vůbec figurka)
+ * @retval  1   figurka má alespoň jednu možnost pohybu
+ */
+int canMove(board *b, field piece, int r, int c) {
+    int dir = piece == WHITE ? -1 : 1;  //směr, kterým figurka může jít
+    int dr, dc;                         //posun v řádku a sloupci
+    field *target;                      //sousední políčko
+
+    if (piece == EMPTY || piece == WHITE_CELL) {    //daná pozice není prázdná
+        return 0;
+    }
+
+    for (dr = -1; dr <= 1; dr += 2) {
+        if ((piece == WHITE || piece == BLACK) && dr != dir) {  //kontrola normálních kamenů
+            continue;
+        }
+
+        for (dc = -1; dc <= 1; dc += 2) {   //kontrola dámy
+            target = cell(b, r + dr, c + dc);
+
+            if (target && *target == EMPTY) {
+                return 1;
+            }
+        }
+    }
+
+    return 0;
+}
+
+int checkDraw(board *b, int onMove) {
+    int r, c;                                   //row a column plochy
+    field piece;                                //co je na daném políčku
+    field opposite = onMove ? WHITE : BLACK;    //barva protihráče
+    field oppQueen = opposite + 2;              //dáma protihráče
+
+    if (canTake(b, opposite) || queenCanTake(b, oppQueen)) {    //protihráč může vzít
+        return 0;
+    }
+
+    for (r = 0; r < b->size; r++) {
+        for (c = 0; c < b->size; c++) {
+            piece = *cell(b, r, c);
+
+            if (piece != opposite && piece != oppQueen) {   //nejedná se o figurky protihráče
+                continue;
+            }
+
+            if (canMove(b, piece, r, c)) {
+                return 0;
+            }
+        }
+    }
+
+    return 1;
+}

@@ -115,4 +115,15 @@ int move(board *b, char *command, int pieces);
  */
 int checkWin(board *b, int onMove);
 
+/**
+ * @brief zjišťuje, zda nenastala remíza
+ * 
+ * @param[in]   b       odkaz na hrací plochu
+ * @param[in]   onMove  kdo právě zahrál tah (0 => bílý, 1 => černý)
+ * 
+ * @retval  0   existuje minimálně 1 možný tah protihráče
+ * @retval  1   žádný možný protihráčův pohyb neexistuje
+ */
+int checkDraw(board *b, int onMove);
+
 #endif
