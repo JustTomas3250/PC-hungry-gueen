@@ -471,27 +471,29 @@ int move(board *b, char *command, int pieces, int *draw) {
             return 0;
         }
         makeMove(b, from, to, 0, NULL);
-        *draw++;
+        *draw += 1;
     }
     else if (abs(from[1] - to[1]) == 1 && from[0] - to[0] == (pieces * -2 + 1)) { //posun figurky 
         makeMove(b, from, to, 0, NULL);
-        draw++;
+        *draw += 1;
     }
     else {  //neplatný posun figurky
         return 0;
     }
 
     //pokud je figurka na poslední pozici hrací plochy, přemnění se na dámu
-    if (currPiece == WHITE) {
-        if (to[0] == 0) {
-            *cell(b, to[0], to[1]) = WHITE_QUEEN;
-            *draw = 0;
+    if (*cell(b, to[0], to[1]) == currPiece) {
+        if (currPiece == WHITE) {
+            if (to[0] == 0) {
+                *cell(b, to[0], to[1]) = WHITE_QUEEN;
+                *draw = 0;
+            }
         }
-    }
-    else {
-        if (to[0] == b->size - 1) {
-            *cell(b, to[0], to[1]) = BLACK_QUEEN;
-            *draw = 0;
+        else {
+            if (to[0] == b->size - 1) {
+                *cell(b, to[0], to[1]) = BLACK_QUEEN;
+                *draw = 0;
+            }
         }
     }
 
