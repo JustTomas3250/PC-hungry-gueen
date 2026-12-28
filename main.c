@@ -42,8 +42,10 @@ int main(int argc, char *argv[]) {
 
             param = argv[++i];
 
-            for (unsigned char *p = (unsigned char *)param; *p; ++p) {  //case-insensitive
-                *p = (unsigned char)tolower(*p);
+            if (commandNum < 4) {   //cesta k souboru je case-sensitive
+                for (unsigned char *p = (unsigned char *)param; *p; ++p) {  //case-insensitive
+                    *p = (unsigned char)tolower(*p);
+                }
             }
 
             switch (commandNum) {   //zpracování parametrů příkazů
