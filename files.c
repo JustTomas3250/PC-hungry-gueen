@@ -156,5 +156,5 @@ int readFileParams(FILE *f, int pieces[], int depth[], int *size) {
         }
     }
 
-    return -1;
+    return ferror(f) ? 5 : -1;  //soubor se nedá číst (např. je to složka), nebo v něm není [game]
 }

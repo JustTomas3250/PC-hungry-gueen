@@ -55,6 +55,10 @@ int saveFile(commands_t *c, char *name, int pieces[], int size, int depth[]);
  * @param[in]   pieces  kdo hraje za které figurky (pozice 0: bílý, 1: černý) (0 => člověk, 1 => minimax)
  * @param[out]  depth   hloubka minimaxu  (pozice 0: bílé figurky, 1: černé figurky)
  * @param[out]  size    velikost hrací plochy
+ * 
+ * @retval  -1  v souboru není [game]
+ * @retval  0   vše ok
+ * @retval  >0  číslo chyby pro paramsError()
  */
 int readFileParams(FILE *f, int pieces[], int depth[], int *size);
 

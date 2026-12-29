@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
+#include <limits.h>
+#include <ctype.h>
 
 #include "commands.h"
 #include "game.h"
@@ -41,7 +43,7 @@ int parsePlayer(char *p, int *type, int *depth) {
     errno = 0;
     d = strtol(comma + 1, &end, 10);
 
-    if (end == comma + 1 || *end != '\0' || errno == ERANGE || d < 0) {
+    if (!isdigit((unsigned char)comma[1]) || *end != '\0' || errno == ERANGE || d < 0 || d > INT_MAX) {
         return 0;
     }
 
@@ -58,7 +60,7 @@ int parseSize(char *p, int *size) {
     errno = 0;
     s = strtol(p, &end, 10);
 
-    if (end == p || *end != '\0' || errno == ERANGE || s < 4 || s > 26 || s % 2 != 0) {
+    if (!isdigit((unsigned char)p[0]) || *end != '\0' || errno == ERANGE || s < 4 || s > 26 || s % 2 != 0) {
         return 0;
     }
 

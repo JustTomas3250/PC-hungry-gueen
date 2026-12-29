@@ -201,7 +201,7 @@ int checkMoveCommand(char *input, board *b, int from[], int to[]) {
     input += 1;
     errno = 0;
     r = strtol(input, &end, 10);
-    if (end == input || *end != '-' || errno == ERANGE || r < 1 || r > b->size) {
+    if (!isdigit((unsigned char)input[0]) || *end != '-' || errno == ERANGE || r < 1 || r > b->size) {
         return 0;
     }
     from[0] = b->size - r;
@@ -217,7 +217,7 @@ int checkMoveCommand(char *input, board *b, int from[], int to[]) {
     input += 1;
     errno = 0;
     r = strtol(input, &end, 10);
-    if (end == input || *end != '\0' || errno == ERANGE || r < 1 || r > b->size) {
+    if (!isdigit((unsigned char)input[0]) || *end != '\0' || errno == ERANGE || r < 1 || r > b->size) {
         return 0;
     }
     to[0] = b->size - r;

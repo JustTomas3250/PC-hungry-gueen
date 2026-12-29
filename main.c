@@ -24,6 +24,7 @@ int main(int argc, char *argv[]) {
     int i;
     int commandNum = 0;                                     //číslo přečteného commandu
     char *param;                                            //parametr příkazu
+    int paramError = 0;                                     //číslo příkazu s chybným parametrem (0 => bez chyby)
     int fileError = -1;                                     //errory z input souboru
     int fileLineEnd;                                        //konec řádky při načítání souboru
     int onMove = 0;                                         //kdo je na tahu (0 => bílý, 1 => černý)
@@ -40,8 +41,12 @@ int main(int argc, char *argv[]) {
                 continue;
             }
 
-            if (i + 1 >= argc)  //pokud není k příkazu parametr
+            if (i + 1 >= argc) {    //pokud není k příkazu parametr
+                if (inputFile) {
+                    fclose(inputFile);
+                }
                 return paramsError(commandNum);
+            }
 
             param = argv[++i];
 
@@ -54,33 +59,44 @@ int main(int argc, char *argv[]) {
             switch (commandNum) {   //zpracování parametrů příkazů
                 case 1: //pw
                     if (!parsePlayer(param, &pieces[0], &depth[0])) {
-                        return paramsError(commandNum);
+                        paramError = commandNum;
                     }
                     break;
                 case 2: //pb
                     if (!parsePlayer(param, &pieces[1], &depth[1])) {
-                        return paramsError(commandNum);
+                        paramError = commandNum;
                     }
                     break;
                 case 3: //size
                     if (!parseSize(param, &size)) {
-                        return paramsError(commandNum);
+                        paramError = commandNum;
                     }
                     break;
                 case 4: //o
                     outputTest = fopen(param, "ab");
                     if (!outputTest) {  //nastala chyba
-                        return paramsError(commandNum);
+                        paramError = commandNum;
+                        break;
                     }
                     fclose(outputTest);
                     outputFile = param;
                     break;
                 case 5: //i
+                    if (inputFile) {    //-i bylo zadáno vícekrát, platí poslední
+                        fclose(inputFile);
+                    }
                     inputFile = fopen(param, "rb");
                     if (!inputFile) {
-                        return paramsError(commandNum);
+                        paramError = commandNum;
                     }
                     break;
+            }
+
+            if (paramError) {   //chybný parametr
+                if (inputFile) {
+                    fclose(inputFile);
+                }
+                return paramsError(paramError);
             }
         }
     }
@@ -90,6 +106,7 @@ int main(int argc, char *argv[]) {
         fileError = readFileParams(inputFile, pieces, depth, &size);
 
         if (fileError > 0) {
+            fclose(inputFile);
             return paramsError(fileError);
         }
     }
@@ -109,6 +126,9 @@ int main(int argc, char *argv[]) {
 
     if (!b) {
         printf("Failed to create board\n");
+        if (inputFile) {
+            fclose(inputFile);
+        }
         return EXIT_FAILURE;
     }
 
@@ -116,6 +136,9 @@ int main(int argc, char *argv[]) {
 
     if (!c) {
         printf("Failed to create command list\n");
+        if (inputFile) {
+            fclose(inputFile);
+        }
         freeBoard(b);
         return EXIT_FAILURE;
     }
