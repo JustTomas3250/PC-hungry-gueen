@@ -94,6 +94,7 @@ int readFileParams(FILE *f, int pieces[], int depth[], int *size) {
     char input[BUFFER_SIZE];    //řádek souboru
     int end;                    //poslední znak přečteného řádku
     int temp;                   //pomocná proměnná pro zpracovaná data
+    int tempDepth;              //hloubka přečtená ze souboru
 
     while (fgets(input, BUFFER_SIZE, f)) {  //čtení řádek po řádku
         end = strcspn(input, "\n\r");
@@ -103,41 +104,45 @@ int readFileParams(FILE *f, int pieces[], int depth[], int *size) {
             *p = (unsigned char)tolower(*p);
         }
 
-        if (input[end - 1] != ']') {    //příkaz nekončí ]
+        if (end == 0 || input[end - 1] != ']') {    //prázdný řádek, nebo příkaz nekončí ]
             continue;
         }
-        
-        if (!strncmp(input, "[pw", 2)) { //pw
+
+        tempDepth = DEFAULT_DEPTH;
+
+        if (!strncmp(input, "[pw ", 4)) { //pw
             input[end - 1] = '\0';
 
-            if (!parsePlayer(input + 4, &temp, &depth[0])) {
+            if (!parsePlayer(input + 4, &temp, &tempDepth)) {
                 return 1;
             }
 
             if (pieces[0] == PLAYER_UNCHANGED) {   //nezměnily to parametry
                 pieces[0] = temp;
+                depth[0] = tempDepth;
             }
             continue;
         }
 
-        if (!strncmp(input, "[pb", 2)) { //pb
+        if (!strncmp(input, "[pb ", 4)) { //pb
             input[end - 1] = '\0';
 
-            if (!parsePlayer(input + 4, &temp, &depth[1])) {
-                return 1;
+            if (!parsePlayer(input + 4, &temp, &tempDepth)) {
+                return 2;
             }
 
             if (pieces[1] == PLAYER_UNCHANGED) {
                 pieces[1] = temp;
+                depth[1] = tempDepth;
             }
             continue;
         }
 
-        if (!strncmp(input, "[size", 4)) {   //size
+        if (!strncmp(input, "[size ", 6)) {   //size
             input[end - 1] = '\0';
 
             if (!parseSize(input + 6, &temp)) {
-                return 2;
+                return 3;
             }
 
             if (*size == SIZE_UNCHANGED) {
