@@ -5,8 +5,8 @@
 #include "minimax.h"
 #include "game.h"
 
-positions_t *initPositions() {
-    positions_t *temp = malloc(sizeof(positions_t));
+positionsT *initPositions() {
+    positionsT *temp = malloc(sizeof(positionsT));
 
     if (!temp) {
         return NULL;
@@ -17,8 +17,8 @@ positions_t *initPositions() {
     return temp;
 }
 
-void freePositions(positions_t *p) {
-    positions_t *next;
+void freePositions(positionsT *p) {
+    positionsT *next;
 
     while (p) {
         next = p->next;
@@ -41,7 +41,7 @@ void freePositions(positions_t *p) {
  * @retval  EVAL_ERROR  nepodařilo se alokovat paměť
  * @return  ohodnocení pozice po tahu
  */
-int evalMove(board *b, positions_t *p, int depth, int pieces, int draw, int alpha, int beta) {
+int evalMove(board *b, positionsT *p, int depth, int pieces, int draw, int alpha, int beta) {
     board *nb = copyBoard(b);   /*kopie plochy, na které se tah zahraje*/
     int eval;                   /*ohodnocení pozice*/
 
@@ -59,8 +59,8 @@ int evalMove(board *b, positions_t *p, int depth, int pieces, int draw, int alph
 int minimax(board *b, int depth, int pieces, int draw, int alpha, int beta) {
     int eval = pieces ? EVAL_WIN : -EVAL_WIN;   /*ohodnocení všech tahů (začíná se nejhorší pozicí)*/
     int newEval;                                /*ohodnocení právě zkoušeného tahu*/
-    positions_t *list;                          /*všechny možné tahy*/
-    positions_t *p;                             /*právě zkoušený tah*/
+    positionsT *list;                           /*všechny možné tahy*/
+    positionsT *p;                              /*právě zkoušený tah*/
 
     if (checkNoMoves(b, !pieces)) {    /*hráč na tahu nemá kámen nebo tah => vyhrál*/
         return pieces ? -EVAL_WIN : EVAL_WIN;
@@ -117,9 +117,9 @@ int bestMove(board *b, int depth, int pieces, int draw, int from[], int to[]) {
     int alpha = -EVAL_WIN - 1;  /*nejlepší možný tah pro bílého (začíná na horší než nejhorší pro bílého)*/
     int beta = EVAL_WIN + 1;    /*nejlepší možný tah pro černého (začíná na horší než nejhorší pro černého)*/
     int eval;                   /*ohodnocení právě zkoušeného tahu*/
-    positions_t *list;          /*všechny možné tahy*/
-    positions_t *p;             /*právě zkoušený tah*/
-    positions_t *best;          /*zatím nejlepší tah*/
+    positionsT *list;           /*všechny možné tahy*/
+    positionsT *p;              /*právě zkoušený tah*/
+    positionsT *best;           /*zatím nejlepší tah*/
 
     if (!getAllPositions(b, pieces, &list) || !list) {
         return 0;
@@ -175,7 +175,7 @@ int evalPosition(board *b) {
     return eval;
 }
 
-int getAllPositions(board *b, int pieces, positions_t **list) {
+int getAllPositions(board *b, int pieces, positionsT **list) {
     field man = pieces ? BLACK : WHITE;             /*normální kámen daného hráče*/
     field queen = man + 2;                          /*dáma daného hráče*/
     int queenTake = queenCanTake(b, queen);         /*musí brát dámou*/
@@ -189,7 +189,7 @@ int getAllPositions(board *b, int pieces, positions_t **list) {
     int from[2];                                    /*odkud figurka jde*/
     int to[2];                                      /*kam figurka jde*/
     field piece;                                    /*co je na daném políčku*/
-    positions_t **tail = list;                      /*kam se připojí další tah*/
+    positionsT **tail = list;                       /*kam se připojí další tah*/
 
     *list = NULL;
 
@@ -199,7 +199,7 @@ int getAllPositions(board *b, int pieces, positions_t **list) {
         /*získání řádku a sloupce daného políčka*/
         from[0] = index / b->size;
         from[1] = index % b->size;
-        
+
         piece = *cell(b, from[0], from[1]);
 
         if (piece != man && piece != queen) {   /*nejedná se o figuky daného hráče*/

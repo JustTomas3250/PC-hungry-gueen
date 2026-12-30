@@ -7,7 +7,9 @@
 #include "game.h"
 
 field *cell(board *b, int r, int c) {
-    if (r < 0 || r >= b->size || c < 0 || c >= b->size) return NULL;    /*mimo hrací plochu*/
+    if (r < 0 || r >= b->size || c < 0 || c >= b->size) { /*mimo hrací plochu*/
+        return NULL;
+    }
 
     return &b->c[r * b->size + c];
 }
@@ -17,7 +19,9 @@ board *initBoard(int size) {
     int r, c;                               /*řádek a sloupec*/
     int fullRows = size / 2 - 1;            /*počet řad s kameny jednoho hráče*/
 
-    if (!temp) return NULL;
+    if (!temp) {
+        return NULL;
+    }
 
     temp->size = size;
     temp->c = calloc((size_t)size * size, sizeof(field));
@@ -98,7 +102,9 @@ void printBoard(board *b) {
     for (r = 0; r < b->size; r++) {
         printSeparator(b->size);
 
-        if (b->size - r < 10) printf(" ");
+        if (b->size - r < 10) {
+            printf(" ");
+        }
         printf("%d", (b->size - r));    /*číslo řádku*/
 
         for (c = 0; c < b->size; c++) { /*jednotlivé buňky*/
@@ -116,7 +122,9 @@ void printBoard(board *b) {
 }
 
 void freeBoard(board *b) {
-    if (!b) return;
+    if (!b) {
+        return;
+    }
 
     free(b->c);
     free(b);
@@ -200,7 +208,7 @@ int checkMoveCommand(char *input, board *b, int from[], int to[]) {
     from[1] = input[0] - 97;
 
     /*kontrola prvního řádku + "-"*/
-    input += 1;
+    input++;
     errno = 0;
     r = strtol(input, &end, 10);
     if (!isdigit((unsigned char)input[0]) || *end != '-' || errno == ERANGE || r < 1 || r > b->size) {
@@ -216,7 +224,7 @@ int checkMoveCommand(char *input, board *b, int from[], int to[]) {
     to[1] = input[0] - 97;
 
     /*kontrola druhého řádku a že za ním nic není*/
-    input += 1;
+    input++;
     errno = 0;
     r = strtol(input, &end, 10);
     if (!isdigit((unsigned char)input[0]) || *end != '\0' || errno == ERANGE || r < 1 || r > b->size) {
@@ -255,7 +263,9 @@ int isTake(board *b, int from[], int to[], field piece) {
     int dir = piece == WHITE ? -2 : 2;                                  /*směr, kterým figurka může jít*/
     field *target = cell(b, to[0], to[1]);                              /*políčko, kam figurka dojde*/
 
-    if (!target) return 0;  /*pokud je cílová pozice mimo hrací plochu*/
+    if (!target) {  /*pokud je cílová pozice mimo hrací plochu*/
+        return 0;
+    }
 
     middle = *cell(b, (from[0] + to[0]) / 2, (from[1] + to[1]) / 2);
 
@@ -302,8 +312,9 @@ int isQueenMove(int from[], int to[]) {
     diff[0] = from[0] - to[0];
     diff[1] = from[1] - to[1];
 
-    if (abs(diff[0]) == abs(diff[1]))
+    if (abs(diff[0]) == abs(diff[1])) {
         return 1;
+    }
     return 0;
 }
 
@@ -317,7 +328,9 @@ int isQueenTake(board *b, int from[], int to[], field queen, int oppPiece[]) {
     field opposite = queen == WHITE_QUEEN ? BLACK : WHITE;                  /*barva soupeře*/
     field oppositeQueen = queen == WHITE_QUEEN ? BLACK_QUEEN : WHITE_QUEEN; /*barva soupeřovi dámy*/
 
-    if (!target) return 0;  /*pokud je cílová pozice mimo hrací plochu*/
+    if (!target) {  /*pokud je cílová pozice mimo hrací plochu*/
+        return 0;
+    }
 
     diff[0] = to[0] - from[0];
     diff[1] = to[1] - from[1];
@@ -361,7 +374,9 @@ int queenCanTake(board *b, field queen) {
 
     for (r = 0; r < b->size; r++) {
         for (c = 0; c < b->size; c++) {
-            if (*cell(b, r, c) != queen) continue;
+            if (*cell(b, r, c) != queen) {
+                continue;
+            }
 
             from[0] = r;
             from[1] = c;
@@ -392,7 +407,9 @@ int canTake(board *b, field piece) {
 
     for (r = 0; r < b->size; r++) {
         for (c = 0; c < b->size; c++) {
-            if (*cell(b, r, c) != piece) continue;
+            if (*cell(b, r, c) != piece) {
+                continue;
+            }
 
             from[0] = r;
             from[1] = c;
@@ -418,7 +435,7 @@ void moveToCommand(board *b, int from[], int to[], char *command) {
 void play(int pieces, board *b, char *command, int *out, int *draw) {
     int from[] = {0, 0};                    /*kde figurka je*/
     int to[] = {0, 0};                      /*kam figurka chce*/
-    
+
     *out = 3;
 
     if (!strcmp(command, "quit")) { /*příkaz "quit"*/
@@ -473,11 +490,11 @@ int move(board *b, int pieces, int from[], int to[], int *draw) {
             return 0;
         }
         makeMove(b, from, to, 0, NULL);
-        *draw += 1;
+        (*draw)++;
     }
     else if (abs(from[1] - to[1]) == 1 && from[0] - to[0] == (pieces * -2 + 1)) { /*posun figurky*/
         makeMove(b, from, to, 0, NULL);
-        *draw += 1;
+        (*draw)++;
     }
     else {  /*neplatný posun figurky*/
         return 0;
@@ -514,7 +531,7 @@ int checkWin(board *b, int onMove) {
             }
         }
     }
-    
+
     return 1;
 }
 

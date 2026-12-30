@@ -8,10 +8,12 @@
 #include "commands.h"
 #include "errors.h"
 
-void *initCommands() {
-    commands_t *temp = malloc(sizeof(commands_t));
+commandsT *initCommands() {
+    commandsT *temp = malloc(sizeof(commandsT));
 
-    if (!temp) return NULL;
+    if (!temp) {
+        return NULL;
+    }
 
     temp->value = NULL;
     temp->next = NULL;
@@ -19,10 +21,12 @@ void *initCommands() {
     return temp;
 }
 
-int addCommand(commands_t *c, char *value) {
-    commands_t *temp = initCommands();
+int addCommand(commandsT *c, char *value) {
+    commandsT *temp = initCommands();
 
-    if (!temp) return 0;
+    if (!temp) {
+        return 0;
+    }
     temp->value = malloc(strlen(value) + 1);
 
     if (!temp->value) {
@@ -40,8 +44,8 @@ int addCommand(commands_t *c, char *value) {
     return 1;
 }
 
-void freeCommands(commands_t *c) {
-    commands_t *next;
+void freeCommands(commandsT *c) {
+    commandsT *next;
 
     while (c) {
         next = c->next;
@@ -51,7 +55,7 @@ void freeCommands(commands_t *c) {
     }
 }
 
-int saveFile(commands_t *c, char *name, int pieces[], int size, int depth[]) {
+int saveFile(commandsT *c, char *name, int pieces[], int size, int depth[]) {
     char *pwpb[] = {"pw", "pb"};    /*jména příkazů pw a pb pro zjednodušení*/
     int i;                          /*pomocná proměnná pro cykly*/
     int ok;                         /*zda zapisování proběhlo dobře*/

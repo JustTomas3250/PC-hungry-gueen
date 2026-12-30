@@ -10,7 +10,7 @@ typedef struct positions {  /*list možných tahů*/
     int from[2];            /*odkud se táhne (řádek, sloupec)*/
     int to[2];              /*kam se táhne (řádek, sloupec)*/
     struct positions *next; /*další tah*/
-} positions_t;
+} positionsT;
 
 /**
  * @brief vytvoří jeden prvek listu tahů
@@ -18,14 +18,14 @@ typedef struct positions {  /*list možných tahů*/
  * @retval  NULL    nepodařilo se alokovat paměť
  * @return  ukazatel na vytvořený prvek
  */
-positions_t *initPositions();
+positionsT *initPositions();
 
 /**
  * @brief uvolní paměť po listu tahů
  *
  * @param[in]   p   odkaz na list tahů
  */
-void freePositions(positions_t *p);
+void freePositions(positionsT *p);
 
 /**
  * @brief ohodnotí pozici algoritmem minimax s alfa-beta prořezáváním (bílý maximalizuje, černý minimalizuje)
@@ -76,6 +76,6 @@ int evalPosition(board *b);
  * @retval  0   nepodařilo se alokovat paměť
  * @retval  1   vše ok
  */
-int getAllPositions(board *b, int pieces, positions_t **list);
+int getAllPositions(board *b, int pieces, positionsT **list);
 
 #endif

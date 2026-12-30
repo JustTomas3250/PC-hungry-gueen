@@ -9,11 +9,21 @@
 #include "game.h"
 
 int evalCommand(char *c) {
-    if (!strcmp(c, "pw")) return 1;
-    if (!strcmp(c, "pb")) return 2;
-    if (!strcmp(c, "size")) return 3;
-    if (!strcmp(c, "o")) return 4;
-    if (!strcmp(c, "i")) return 5;
+    if (!strcmp(c, "pw")) {
+        return 1;
+    }
+    if (!strcmp(c, "pb")) {
+        return 2;
+    }
+    if (!strcmp(c, "size")) {
+        return 3;
+    }
+    if (!strcmp(c, "o")) {
+        return 4;
+    }
+    if (!strcmp(c, "i")) {
+        return 5;
+    }
 
     return 0;
 }
@@ -37,7 +47,9 @@ int parsePlayer(char *p, int *type, int *depth) {
         return 0;
     }
 
-    if (comma == NULL) return 1;
+    if (!comma) {
+        return 1;
+    }
 
     /*přetypování a přiřazení hloubky minimaxu*/
     errno = 0;
@@ -47,7 +59,9 @@ int parsePlayer(char *p, int *type, int *depth) {
         return 0;
     }
 
-    if (*type == PLAYER_HUMAN) return 1;
+    if (*type == PLAYER_HUMAN) {
+        return 1;
+    }
 
     *depth = (int)d;
     return 1;

@@ -6,7 +6,7 @@
 typedef struct commands {   /*list příkazů pro ukládání*/
     char *value;            /*hodnota příkazu*/
     struct commands *next;  /*další příkaz*/
-} commands_t;
+} commandsT;
 
 /**
  * @brief vytvoření listu příkazů
@@ -14,7 +14,7 @@ typedef struct commands {   /*list příkazů pro ukládání*/
  * @retval  NULL    nepodařilo se alokovat paměť
  * @return  ukazatel na vytvořený list příkazů
  */
-void *initCommands();
+commandsT *initCommands();
 
 /**
  * @brief přidání příkazu do listu
@@ -25,20 +25,20 @@ void *initCommands();
  * @retval  0   přidání se nezdařilo
  * @retval  1   přidání se povedlo
  */
-int addCommand(commands_t *c, char *value);
+int addCommand(commandsT *c, char *value);
 
 /**
  * @brief uvolnění paměti po listu příkazů
  * 
  * @param[in]   c   odkaz na list příkazů
  */
-void freeCommands(commands_t *c);
+void freeCommands(commandsT *c);
 
 /**
  * @brief vytvoření souboru podle dané struktury
  * 
  * @param[in]   c       odkaz na list příkazů
- * @param[in]   name    ceta k souboru, do kterého se zapisuje
+ * @param[in]   name    cesta k souboru, do kterého se zapisuje
  * @param[in]   pieces  kdo hraje za které figurky (pozice 0: bílý, 1: černý) (0 => člověk, 1 => minimax)
  * @param[in]   size    velikost hrací plochy
  * @param[in]   depth   hloubka minimaxu (pozice 0: bílé figurky, 1: černé figurky)
@@ -46,7 +46,7 @@ void freeCommands(commands_t *c);
  * @retval  0   zapsání se nepodařilo
  * @retval  1   vše ok
  */
-int saveFile(commands_t *c, char *name, int pieces[], int size, int depth[]);
+int saveFile(commandsT *c, char *name, int pieces[], int size, int depth[]);
 
 /**
  * @brief nahrání parametrů ze souboru

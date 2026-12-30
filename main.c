@@ -19,7 +19,7 @@ int main(int argc, char *argv[]) {
     int from[2], to[2];                                     /*tah vybraný minimaxem*/
 
     board *b;                                               /*odkaz na hrací plochu*/
-    commands_t *c;                                          /*odkaz na list příkazů (pro ukládání do souboru)*/
+    commandsT *c;                                           /*odkaz na list příkazů (pro ukládání do souboru)*/
 
     int i;
     int commandNum = 0;                                     /*číslo přečteného commandu*/
@@ -264,9 +264,13 @@ int main(int argc, char *argv[]) {
         saveFile(c, outputFile, pieces, size, depth);
     }
 
-    switch (gameEnd){   /*výpis konce programu*/
-        case 2: onMove ? printf("White wins!\n") : printf("Black wins!\n"); break;  /*vyhrává soupeř toho, kdo táhl poslední*/
-        case 3: printf("Draw!\n"); break;
+    switch (gameEnd) {   /*výpis konce programu*/
+        case 2: /*výhra*/
+            printf("%s wins!\n", onMove ? "White" : "Black");
+            break;  
+        case 3: /*remíza*/
+            printf("Draw!\n");
+            break;
     }
 
     /*úklid*/
