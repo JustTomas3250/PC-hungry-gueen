@@ -10,38 +10,39 @@
 #include "minimax.h"
 
 int main(int argc, char *argv[]) {
-    int pieces[] = {PLAYER_UNCHANGED, PLAYER_UNCHANGED};    //kdo má jaké figurky (pozice 0: bílé figurky, 1: černé figurky) (0 => člověk, 1 => minimax)
-    int depth[] = {DEFAULT_DEPTH, DEFAULT_DEPTH};           //hloubka minimaxu (pozice 0: bílé figurky, 1: černé figurky)
-    int size = SIZE_UNCHANGED;                              //velikost hrací plochy
-    char *outputFile = NULL;                                //adresa výstupního souboru
-    FILE *inputFile = NULL;                                 //vstupní soubor
-    FILE *outputTest;                                       //pro kontrolu, zda se dá do výstupního souboru zapisovat
-    int from[2], to[2];                                     //tah vybraný minimaxem
+    int pieces[] = {PLAYER_UNCHANGED, PLAYER_UNCHANGED};    /*kdo má jaké figurky (pozice 0: bílé figurky, 1: černé figurky) (0 => člověk, 1 => minimax)*/
+    int depth[] = {DEFAULT_DEPTH, DEFAULT_DEPTH};           /*hloubka minimaxu (pozice 0: bílé figurky, 1: černé figurky)*/
+    int size = SIZE_UNCHANGED;                              /*velikost hrací plochy*/
+    char *outputFile = NULL;                                /*adresa výstupního souboru*/
+    FILE *inputFile = NULL;                                 /*vstupní soubor*/
+    FILE *outputTest;                                       /*pro kontrolu, zda se dá do výstupního souboru zapisovat*/
+    int from[2], to[2];                                     /*tah vybraný minimaxem*/
 
-    board *b;                                               //odkaz na hrací plochu
-    commands_t *c;                                          //odkaz na list příkazů (pro ukládání do souboru)
+    board *b;                                               /*odkaz na hrací plochu*/
+    commands_t *c;                                          /*odkaz na list příkazů (pro ukládání do souboru)*/
 
     int i;
-    int commandNum = 0;                                     //číslo přečteného commandu
-    char *param;                                            //parametr příkazu
-    int paramError = 0;                                     //číslo příkazu s chybným parametrem (0 => bez chyby)
-    int fileError = -1;                                     //errory z input souboru
-    int fileLineEnd;                                        //konec řádky při načítání souboru
-    int onMove = 0;                                         //kdo je na tahu (0 => bílý, 1 => černý)
-    int playOut;                                            //výstupní hodnota po tahu (vysvětleno v game.h)
-    char command[BUFFER_SIZE];                              //input příkazu od uživatele (také pro zapisování příkazů do souboru)
-    int gameEnd = 0;                                        //konec programu (1 => příkaz "quit", 2 => výhra jednoho z hráčů, 3 => remíza)
-    int drawMoves = 0;                                      //počet pohybů bez proměny v dámu nebo braní
-    int maxDrawMoves;                                       //po tomto počtu tahů bez proměny v dámu nebo braní je hra remíza
+    int commandNum = 0;                                     /*číslo přečteného commandu*/
+    char *param;                                            /*parametr příkazu*/
+    int paramError = 0;                                     /*číslo příkazu s chybným parametrem (0 => bez chyby)*/
+    int fileError = -1;                                     /*errory z input souboru*/
+    int fileLineEnd;                                        /*konec řádky při načítání souboru*/
+    int onMove = 0;                                         /*kdo je na tahu (0 => bílý, 1 => černý)*/
+    int playOut;                                            /*výstupní hodnota po tahu (vysvětleno v game.h)*/
+    char command[BUFFER_SIZE];                              /*input příkazu od uživatele (také pro zapisování příkazů do souboru)*/
+    int gameEnd = 0;                                        /*konec programu (1 => příkaz "quit", 2 => výhra jednoho z hráčů, 3 => remíza)*/
+    int drawMoves = 0;                                      /*počet pohybů bez proměny v dámu nebo braní*/
+    int maxDrawMoves;                                       /*po tomto počtu tahů bez proměny v dámu nebo braní je hra remíza*/
+    unsigned char *ci;                                      /*pomocná proměnná pro přepsaní řetězce na malá písmena*/
 
     for (i = 1; i < argc; i++) {
-        if (!strncmp(argv[i], "-", 1)) {    //zpracování příkazů
+        if (!strncmp(argv[i], "-", 1)) {    /*zpracování příkazů*/
             commandNum = evalCommand(argv[i] + 1);
-            if (!commandNum) {  //neexistující příkaz se přeskočí
+            if (!commandNum) {  /*neexistující příkaz se přeskočí*/
                 continue;
             }
 
-            if (i + 1 >= argc) {    //pokud není k příkazu parametr
+            if (i + 1 >= argc) {    /*pokud není k příkazu parametr*/
                 if (inputFile) {
                     fclose(inputFile);
                 }
@@ -50,39 +51,39 @@ int main(int argc, char *argv[]) {
 
             param = argv[++i];
 
-            if (commandNum < 4) {   //cesta k souboru je case-sensitive
-                for (unsigned char *p = (unsigned char *)param; *p; ++p) {  //case-insensitive
-                    *p = (unsigned char)tolower(*p);
+            if (commandNum < 4) {   /*cesta k souboru je case-sensitive*/
+                for (ci = (unsigned char *)param; *ci; ++ci) {  /*case-insensitive*/
+                    *ci = (unsigned char)tolower(*ci);
                 }
             }
 
-            switch (commandNum) {   //zpracování parametrů příkazů
-                case 1: //pw
+            switch (commandNum) {   /*zpracování parametrů příkazů*/
+                case 1: /*pw*/
                     if (!parsePlayer(param, &pieces[0], &depth[0])) {
                         paramError = commandNum;
                     }
                     break;
-                case 2: //pb
+                case 2: /*pb*/
                     if (!parsePlayer(param, &pieces[1], &depth[1])) {
                         paramError = commandNum;
                     }
                     break;
-                case 3: //size
+                case 3: /*size*/
                     if (!parseSize(param, &size)) {
                         paramError = commandNum;
                     }
                     break;
-                case 4: //o
+                case 4: /*o*/
                     outputTest = fopen(param, "ab");
-                    if (!outputTest) {  //nastala chyba
+                    if (!outputTest) {  /*nastala chyba*/
                         paramError = commandNum;
                         break;
                     }
                     fclose(outputTest);
                     outputFile = param;
                     break;
-                case 5: //i
-                    if (inputFile) {    //-i bylo zadáno vícekrát, platí poslední
+                case 5: /*i*/
+                    if (inputFile) {    /*-i bylo zadáno vícekrát, platí poslední*/
                         fclose(inputFile);
                     }
                     inputFile = fopen(param, "rb");
@@ -92,7 +93,7 @@ int main(int argc, char *argv[]) {
                     break;
             }
 
-            if (paramError) {   //chybný parametr
+            if (paramError) {   /*chybný parametr*/
                 if (inputFile) {
                     fclose(inputFile);
                 }
@@ -101,7 +102,7 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    //parametry ze souboru
+    /*parametry ze souboru*/
     if (inputFile) {
         fileError = readFileParams(inputFile, pieces, depth, &size);
 
@@ -121,7 +122,7 @@ int main(int argc, char *argv[]) {
         size = DEFAULT_SIZE;
     }
 
-    //vytvoření plochy a listu commandů
+    /*vytvoření plochy a listu commandů*/
     b = initBoard(size);
 
     if (!b) {
@@ -145,29 +146,29 @@ int main(int argc, char *argv[]) {
 
     maxDrawMoves = 2 * size * size;
 
-    //nahrání tahů ze souboru
-    if (fileError == 0) {   //v souboru je [game]
+    /*nahrání tahů ze souboru*/
+    if (fileError == 0) {   /*v souboru je [game]*/
         while (fgets(command, BUFFER_SIZE, inputFile)) {
             fileLineEnd = strcspn(command, "\n\r");
             command[fileLineEnd] = '\0';
 
-            for (unsigned char *p = (unsigned char *)command; *p; ++p) {  //case-insensitive
-                *p = (unsigned char)tolower(*p);
+            for (ci = (unsigned char *)command; *ci; ++ci) {  /*case-insensitive*/
+                *ci = (unsigned char)tolower(*ci);
             }
 
             play(onMove, b, command, &playOut, &drawMoves);
 
-            if (playOut == 0) { //příkaz "quit"
+            if (playOut == 0) { /*příkaz "quit"*/
                 gameEnd = 1;
                 break;
             }
-            else if (playOut == 1) {    //neplatný příkaz
+            else if (playOut == 1) {    /*neplatný příkaz*/
                 fclose(inputFile);
                 freeBoard(b);
                 freeCommands(c);
                 return paramsError(10);
             }
-            else if (playOut == 2) {    //příkaz "save"
+            else if (playOut == 2) {    /*příkaz "save"*/
                 if (!saveFile(c, outputFile, pieces, size, depth)) {
                     fclose(inputFile);
                     freeBoard(b);
@@ -176,15 +177,15 @@ int main(int argc, char *argv[]) {
                 }
                 continue;
             }
-            else {  //příkazy pohybů
+            else {  /*příkazy pohybů*/
                 addCommand(c, command);
             }
 
-            if (checkWin(b, onMove) || checkNoMoves(b, onMove)) {  //soupeř nemá kámen, nebo tah
+            if (checkWin(b, onMove) || checkNoMoves(b, onMove)) {  /*soupeř nemá kámen, nebo tah*/
                 gameEnd = 2;
                 break;
             }
-            else if (drawMoves >= maxDrawMoves) {   //překročení počtu tahů bez braní, nebo proměny
+            else if (drawMoves >= maxDrawMoves) {   /*překročení počtu tahů bez braní, nebo proměny*/
                 gameEnd = 3;
                 break;
             }
@@ -200,8 +201,8 @@ int main(int argc, char *argv[]) {
 
     printBoard(b);
 
-    while (!gameEnd) { //1 cyklus = 1 tah
-        if (pieces[onMove] == PLAYER_HUMAN) {  //hraje člověk
+    while (!gameEnd) { /*1 cyklus = 1 tah*/
+        if (pieces[onMove] == PLAYER_HUMAN) {  /*hraje člověk*/
             printCommandLine(PLAYER_HUMAN, onMove);
 
             if (!readCommand(command)) {
@@ -210,25 +211,25 @@ int main(int argc, char *argv[]) {
 
             play(onMove, b, command, &playOut, &drawMoves);
 
-            if (playOut == 0) { //příkaz "quit"
+            if (playOut == 0) { /*příkaz "quit"*/
                 gameEnd = 1;
                 break;
             }
-            else if (playOut == 1) {    //neplatný příkaz
+            else if (playOut == 1) {    /*neplatný příkaz*/
                 printf("Invalid move!\n");
                 continue;
             }
-            else if (playOut == 2) {    //příkaz "save"
+            else if (playOut == 2) {    /*příkaz "save"*/
                 if (!saveFile(c, outputFile, pieces, size, depth)) {
                     paramsError(4);
                 }
                 continue;
             }
-            else {  //příkazy pohybů
+            else {  /*příkazy pohybů*/
                 addCommand(c, command);
             }
         }
-        else {  //hraje minimax
+        else {  /*hraje minimax*/
             printCommandLine(PLAYER_MINIMAX, onMove);
 
             if (!bestMove(b, depth[onMove], onMove, drawMoves, from, to)) {
@@ -247,11 +248,11 @@ int main(int argc, char *argv[]) {
 
         printBoard(b);
 
-        if (checkWin(b, onMove) || checkNoMoves(b, onMove)) {  //soupeř nemá kámen, nebo tah
+        if (checkWin(b, onMove) || checkNoMoves(b, onMove)) {  /*soupeř nemá kámen, nebo tah*/
             gameEnd = 2;
             break;
         }
-        else if (drawMoves >= maxDrawMoves) {   //překročení počtu tahů bez braní, nebo proměny
+        else if (drawMoves >= maxDrawMoves) {   /*překročení počtu tahů bez braní, nebo proměny*/
             gameEnd = 3;
             break;
         }
@@ -259,16 +260,16 @@ int main(int argc, char *argv[]) {
         onMove = !onMove;
     }
 
-    if (gameEnd > 1) {  //pokud je hra dohrána, uloží se
+    if (gameEnd > 1) {  /*pokud je hra dohrána, uloží se*/
         saveFile(c, outputFile, pieces, size, depth);
     }
 
-    switch (gameEnd){   //výpis konce programu
-        case 2: onMove ? printf("White wins!\n") : printf("Black wins!\n"); break;  //vyhrává soupeř toho, kdo táhl poslední
+    switch (gameEnd){   /*výpis konce programu*/
+        case 2: onMove ? printf("White wins!\n") : printf("Black wins!\n"); break;  /*vyhrává soupeř toho, kdo táhl poslední*/
         case 3: printf("Draw!\n"); break;
     }
 
-    //úklid
+    /*úklid*/
 
     freeBoard(b);
     freeCommands(c);

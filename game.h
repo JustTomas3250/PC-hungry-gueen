@@ -1,31 +1,29 @@
 #ifndef __GAME__
 #define __GAME__
 
-#define BUFFER_SIZE 20      //max velikost uživatelského vstupu
-#define PLAYER_HUMAN 0      //identifikátor hráče s bílými
-#define PLAYER_MINIMAX 1    //identifikátor minimaxu s bílými
-#define WHITE_PIECES 0      //identifikátor bílých kamenů
-#define BLACK_PIECES 1      //identifikátor černých kamenů
+#define BUFFER_SIZE 20      /*max velikost uživatelského vstupu*/
+#define PLAYER_HUMAN 0      /*identifikátor hráče s bílými*/
+#define PLAYER_MINIMAX 1    /*identifikátor minimaxu s bílými*/
 
-#define DEFAULT_DEPTH 3     //základní hloubka minimaxu
-#define DEFAULT_PLAYER 0    //základní hráč
-#define DEFAULT_SIZE 8      //základní velikost hrací plochy
+#define DEFAULT_DEPTH 3     /*základní hloubka minimaxu*/
+#define DEFAULT_PLAYER 0    /*základní hráč*/
+#define DEFAULT_SIZE 8      /*základní velikost hrací plochy*/
 
-#define PLAYER_UNCHANGED -1 //dokud se hráč nezmění (pak se změní na DEFAULT_PLAYER)
-#define SIZE_UNCHANGED -1   //dokud se velikost pole nezmění (pak se změní na DEFAULT_SIZE)
+#define PLAYER_UNCHANGED -1 /*dokud se hráč nezmění (pak se změní na DEFAULT_PLAYER)*/
+#define SIZE_UNCHANGED -1   /*dokud se velikost pole nezmění (pak se změní na DEFAULT_SIZE)*/
 
-typedef enum {  //hodnoty buňky
-    EMPTY = 0,  //prázdná buňka
-    WHITE_CELL, //bílá buňka (nemůže na ní žádný kámen dostat)
-    WHITE,      //buňka s bílým kamenem
-    BLACK,      //buňka s černým kamenem
-    WHITE_QUEEN,//buňka s bílou dámou
-    BLACK_QUEEN //buňka s černou dámou
+typedef enum {  /*hodnoty buňky*/
+    EMPTY = 0,  /*prázdná buňka*/
+    WHITE_CELL, /*bílá buňka (nemůže na ní žádný kámen dostat)*/
+    WHITE,      /*buňka s bílým kamenem*/
+    BLACK,      /*buňka s černým kamenem*/
+    WHITE_QUEEN,/*buňka s bílou dámou*/
+    BLACK_QUEEN /*buňka s černou dámou*/
 } field;
 
-typedef struct {//hrací plocha
-    int size;   //velikost plochy
-    field *c;   //všechny buňky
+typedef struct {/*hrací plocha*/
+    int size;   /*velikost plochy*/
+    field *c;   /*všechny buňky*/
 } board;
 
 
@@ -166,21 +164,21 @@ void moveToCommand(board *b, int from[], int to[], char *command);
 /**
  * @brief zpracovává přikazy (quit, save, tah)
  * 
- * @param[in]   pieces  jaké figurky hrají (bílé => 0, černé => 1)
- * @param[in]   b       odkaz na hrací plochu
- * @param[in]   command input přikazu od uživatele
- * @param[out]  out     číslo indikující jak tah dopadl (0 => použito "quit", 1 => chybný příkaz, 2 => použito "save", pokračuje stejný hráč, 3 => vše ok)
- * @param[out]  draw    počet tahů bez braní, nebo proměnu v dámu
+ * @param[in]       pieces  jaké figurky hrají (bílé => 0, černé => 1)
+ * @param[in]       b       odkaz na hrací plochu
+ * @param[in]       command input přikazu od uživatele
+ * @param[out]      out     číslo indikující jak tah dopadl (0 => použito "quit", 1 => chybný příkaz, 2 => použito "save", pokračuje stejný hráč, 3 => vše ok)
+ * @param[in,out]   draw    počet tahů bez braní, nebo proměnu v dámu
  */
 void play(int pieces, board *b, char *command, int *out, int *draw);
 
 /**
  * @brief zpracovává tahy od uživatele
  * 
- * @param[in]   b       odkaz na hrací plochu
- * @param[in]   command input příkazu od uživatele
- * @param[in]   pieces  jaké figurky hrají (bílé => 0, černé => 1)
- * @param[out]  draw    počet tahů bez braní, nebo proměnu v dámu
+ * @param[in,out]   b       odkaz na hrací plochu
+ * @param[in]       command input příkazu od uživatele
+ * @param[in]       pieces  jaké figurky hrají (bílé => 0, černé => 1)
+ * @param[inout]    draw    počet tahů bez braní, nebo proměnu v dámu
  * 
  * @retval  0   příkaz není tah, nebo je neplatný
  * @retval  1   příkaz je správný a vykonal se

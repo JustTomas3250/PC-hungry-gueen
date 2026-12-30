@@ -3,13 +3,13 @@
 
 #include "game.h"
 
-#define EVAL_WIN 1000       //ohodnocení výhry bílého (výhra černého je záporná)
-#define EVAL_ERROR 2000     //nepodařilo se alokovat paměť (mimo rozsah hodnocení)
+#define EVAL_WIN 1000       /*ohodnocení výhry bílého (výhra černého je záporná)*/
+#define EVAL_ERROR 2000     /*nepodařilo se alokovat paměť (mimo rozsah hodnocení)*/
 
-typedef struct positions {  //list možných tahů
-    int from[2];            //odkud se táhne (řádek, sloupec)
-    int to[2];              //kam se táhne (řádek, sloupec)
-    struct positions *next; //další tah
+typedef struct positions {  /*list možných tahů*/
+    int from[2];            /*odkud se táhne (řádek, sloupec)*/
+    int to[2];              /*kam se táhne (řádek, sloupec)*/
+    struct positions *next; /*další tah*/
 } positions_t;
 
 /**

@@ -19,10 +19,10 @@ int evalCommand(char *c) {
 }
 
 int parsePlayer(char *p, int *type, int *depth) {
-    char *comma;    //přijatý string od čárky dál (depth)
-    int typeLen;    //délka prvního parametru před čárkou
-    long d;         //pro přetypování depth
-    char *end;      //koncový charakter u přetypování
+    char *comma;    /*přijatý string od čárky dál (depth)*/
+    int typeLen;    /*délka prvního parametru před čárkou*/
+    long d;         /*pro přetypování depth*/
+    char *end;      /*koncový charakter u přetypování*/
 
     comma = strchr(p, ',');
     typeLen = comma ? (size_t)(comma - p) : strlen(p);
@@ -39,7 +39,7 @@ int parsePlayer(char *p, int *type, int *depth) {
 
     if (comma == NULL) return 1;
 
-    //přetypování a přiřazení hloubky minimaxu
+    /*přetypování a přiřazení hloubky minimaxu*/
     errno = 0;
     d = strtol(comma + 1, &end, 10);
 
@@ -54,8 +54,8 @@ int parsePlayer(char *p, int *type, int *depth) {
 }
 
 int parseSize(char *p, int *size) {
-    long s;     //pro přetypování size
-    char *end;  //koncový charakter u přetypování
+    long s;     /*pro přetypování size*/
+    char *end;  /*koncový charakter u přetypování*/
 
     errno = 0;
     s = strtol(p, &end, 10);

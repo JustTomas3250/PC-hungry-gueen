@@ -4,7 +4,7 @@
 /**
  * @brief zpracuje vstupní příkazy
  * 
- * @param[in]   c       přečtený string (pouze příkaz bez "-")
+ * @param[in]   c   přečtený string (pouze příkaz bez "-")
  * 
  * @retval  0   chyba, neexistující příkaz
  * @retval  1   příkaz -pw
