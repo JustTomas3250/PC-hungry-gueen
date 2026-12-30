@@ -1,16 +1,28 @@
 #ifndef __GAME__
 #define __GAME__
 
-#define BUFFER_SIZE 20      /*max velikost uživatelského vstupu*/
-#define PLAYER_HUMAN 0      /*identifikátor hráče s bílými*/
-#define PLAYER_MINIMAX 1    /*identifikátor minimaxu s bílými*/
+#define BUFFER_SIZE         20                      /*max velikost uživatelského vstupu*/
+#define PLAYER_HUMAN        0                       /*identifikátor hráče s bílými*/
+#define PLAYER_MINIMAX      1                       /*identifikátor minimaxu s bílými*/
+#define DRAW_LIMIT(size)    (2 * (size) * (size))   /*limit tahů pro remízu*/
 
-#define DEFAULT_DEPTH 3     /*základní hloubka minimaxu*/
-#define DEFAULT_PLAYER 0    /*základní hráč*/
-#define DEFAULT_SIZE 8      /*základní velikost hrací plochy*/
+/*základní hodnoty parametrů*/
+#define DEFAULT_DEPTH       3                       /*základní hloubka minimaxu*/
+#define DEFAULT_PLAYER      0                       /*základní hráč*/
+#define DEFAULT_SIZE        8                       /*základní velikost hrací plochy*/
+#define PLAYER_UNCHANGED    -1                      /*dokud se hráč nezmění (pak se změní na DEFAULT_PLAYER)*/
+#define SIZE_UNCHANGED      -1                      /*dokud se velikost pole nezmění (pak se změní na DEFAULT_SIZE)*/
 
-#define PLAYER_UNCHANGED -1 /*dokud se hráč nezmění (pak se změní na DEFAULT_PLAYER)*/
-#define SIZE_UNCHANGED -1   /*dokud se velikost pole nezmění (pak se změní na DEFAULT_SIZE)*/
+/*návratové hodnoty funkce play*/
+#define PLAY_QUIT           0                       /*použit příkaz "quit"*/
+#define PLAY_INVALID        1                       /*neznámý příkaz (nebo špatně zahrán pohyb)*/
+#define PLAY_SAVE           2                       /*použit příkaz "save"*/
+#define PLAY_OK             3                       /*vše proběhlo v pořádku*/
+
+/*přijímané hodnoty funkce makeMove*/
+#define CAPTURE_NONE        0                       /*pohyb je bez braní*/
+#define CAPTURE_MAN         1                       /*braní provádí kámen*/
+#define CAPTURE_QUEEN       2                       /*braní provádí dáma*/
 
 typedef enum {  /*hodnoty buňky*/
     EMPTY = 0,  /*prázdná buňka*/

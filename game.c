@@ -97,7 +97,7 @@ void printSeparator(int s) {
 void printBoard(board *b) {
     int r, c;   /*řádek a sloupec*/
     const char chars[] = {' ', '.', 'w', 'b', 'W', 'B'};    /*znaky buněk (pořadí podle enumu field)*/
-    char col = 97;  /*pro výpis sloupců (97 => 'a')*/
+    char col = 'a';  /*pro výpis sloupců*/
 
     for (r = 0; r < b->size; r++) {
         printSeparator(b->size);
@@ -179,7 +179,7 @@ int readCommand(char *command) {
  * @retval  1   znak je správný
  */
 int checkCol(char c, board *b) {
-    if (c < 97 || c > 122 || (c - 97) >= b->size) {
+    if (c < 'a' || (c - 'a') >= b->size) {
         return 0;
     }
 
@@ -205,7 +205,7 @@ int checkMoveCommand(char *input, board *b, int from[], int to[]) {
     if (!checkCol(input[0], b)) {
         return 0;
     }
-    from[1] = input[0] - 97;
+    from[1] = input[0] - 'a';
 
     /*kontrola prvního řádku + "-"*/
     input++;
@@ -221,7 +221,7 @@ int checkMoveCommand(char *input, board *b, int from[], int to[]) {
     if (!checkCol(input[0], b)) {
         return 0;
     }
-    to[1] = input[0] - 97;
+    to[1] = input[0] - 'a';
 
     /*kontrola druhého řádku a že za ním nic není*/
     input++;
@@ -248,10 +248,10 @@ void makeMove(board *b, int from[], int to[], int capture, int pieceToCapture[])
     *cell(b, to[0], to[1]) = *cell(b, from[0], from[1]);
     *cell(b, from[0], from[1]) = EMPTY;
 
-    if (capture == 1) {
+    if (capture == CAPTURE_MAN) {
         *cell(b, (from[0] + to[0]) / 2, (from[1] + to[1]) / 2) = EMPTY;
     }
-    else if (capture == 2) {
+    else if (capture == CAPTURE_QUEEN) {
         *cell(b, pieceToCapture[0], pieceToCapture[1]) = EMPTY;
     }
 }
@@ -327,6 +327,7 @@ int isQueenTake(board *b, int from[], int to[], field queen, int oppPiece[]) {
     field piece;                                                            /*odkaz na políčko, které dáma přeskakovala*/
     field opposite = queen == WHITE_QUEEN ? BLACK : WHITE;                  /*barva soupeře*/
     field oppositeQueen = queen == WHITE_QUEEN ? BLACK_QUEEN : WHITE_QUEEN; /*barva soupeřovi dámy*/
+    field man = queen == WHITE_QUEEN ? WHITE : BLACK;
 
     if (!target) {  /*pokud je cílová pozice mimo hrací plochu*/
         return 0;
@@ -354,7 +355,7 @@ int isQueenTake(board *b, int from[], int to[], field queen, int oppPiece[]) {
                 }
                 countPieces++;
             }
-            else if (piece == queen || piece == queen - 2) {    /*přeskočila svou figurku (to nemůže)*/
+            else if (piece == queen || piece == man) {    /*přeskočila svou figurku (to nemůže)*/
                 return 0;
             }
         }
@@ -429,39 +430,39 @@ int canTake(board *b, field piece) {
 }
 
 void moveToCommand(board *b, int from[], int to[], char *command) {
-    sprintf(command, "%c%d-%c%d", from[1] + 97, b->size - from[0], to[1] + 97, b->size - to[0]);
+    sprintf(command, "%c%d-%c%d", from[1] + 'a', b->size - from[0], to[1] + 'a', b->size - to[0]);
 }
 
 void play(int pieces, board *b, char *command, int *out, int *draw) {
     int from[] = {0, 0};                    /*kde figurka je*/
     int to[] = {0, 0};                      /*kam figurka chce*/
 
-    *out = 3;
+    *out = PLAY_OK;
 
     if (!strcmp(command, "quit")) { /*příkaz "quit"*/
-        *out = 0;
+        *out = PLAY_QUIT;
         return;
     }
 
     if (!strcmp(command, "save")) { /*příkaz "save"*/
-        *out = 2;
+        *out = PLAY_SAVE;
         return;
     }
 
     if (!checkMoveCommand(command, b, from, to)) {
-        *out = 1;
+        *out = PLAY_INVALID;
         return;
     }
 
     if (!move(b, pieces, from, to, draw)) {
-        *out = 1;
+        *out = PLAY_INVALID;
     }
 }
 
 int move(board *b, int pieces, int from[], int to[], int *draw) {
-    field currPiece = (field)(pieces + 2);  /*barva figurky podle field*/
-    field queen = (field)(currPiece + 2);   /*hráčova dáma*/
-    int oppPiece[] = {0, 0};                /*pozice figurky protihráče, pokud hráčova dáma bere*/
+    field currPiece = !pieces ? WHITE : BLACK;          /*barva figurky podle field*/
+    field queen = !pieces ? WHITE_QUEEN : BLACK_QUEEN;  /*hráčova dáma*/
+    int oppPiece[] = {0, 0};                            /*pozice figurky protihráče, pokud hráčova dáma bere*/
 
     if (*cell(b, from[0], from[1]) != currPiece && *cell(b, from[0], from[1]) != queen) {  /*zda je na startovním políčku správná figurka*/
         return 0;
@@ -475,25 +476,25 @@ int move(board *b, int pieces, int from[], int to[], int *draw) {
         if (!isQueenTake(b, from, to, queen, oppPiece)) {
             return 0;
         }
-        makeMove(b, from, to, 2, oppPiece);
+        makeMove(b, from, to, CAPTURE_QUEEN, oppPiece);
         *draw = 0;
     }
     else if (canTake(b, currPiece)) {    /*pokud hráč může vzít jinak než dámou*/
         if (!isTake(b, from, to, currPiece)) {
             return 0;
         }
-        makeMove(b, from, to, 1, NULL);
+        makeMove(b, from, to, CAPTURE_MAN, NULL);
         *draw = 0;
     }
     else if (*cell(b, from[0], from[1]) == queen) {     /*posun dámy*/
         if (!isQueenMove(from, to) || !isPathClear(b, from, to)) {
             return 0;
         }
-        makeMove(b, from, to, 0, NULL);
+        makeMove(b, from, to, CAPTURE_NONE, NULL);
         (*draw)++;
     }
     else if (abs(from[1] - to[1]) == 1 && from[0] - to[0] == (pieces * -2 + 1)) { /*posun figurky*/
-        makeMove(b, from, to, 0, NULL);
+        makeMove(b, from, to, CAPTURE_NONE, NULL);
         (*draw)++;
     }
     else {  /*neplatný posun figurky*/
@@ -520,9 +521,9 @@ int move(board *b, int pieces, int from[], int to[], int *draw) {
 }
 
 int checkWin(board *b, int onMove) {
-    int r, c;                                   /*řádek a sloupec plochy*/
-    field opposite = onMove ? WHITE : BLACK;    /*barva protihráče*/
-    field oppQueen = opposite + 2;              /*dáma protihráče*/
+    int r, c;                                               /*řádek a sloupec plochy*/
+    field opposite = onMove ? WHITE : BLACK;                /*barva protihráče*/
+    field oppQueen = onMove ? WHITE_QUEEN : BLACK_QUEEN;    /*dáma protihráče*/
 
     for (r = 0; r < b->size; r++) {
         for (c = 0; c < b->size; c++) {
@@ -573,10 +574,10 @@ int canMove(board *b, field piece, int r, int c) {
 }
 
 int checkNoMoves(board *b, int onMove) {
-    int r, c;                                   /*row a column plochy*/
-    field piece;                                /*co je na daném políčku*/
-    field opposite = onMove ? WHITE : BLACK;    /*barva protihráče*/
-    field oppQueen = opposite + 2;              /*dáma protihráče*/
+    int r, c;                                               /*row a column plochy*/
+    field piece;                                            /*co je na daném políčku*/
+    field opposite = onMove ? WHITE : BLACK;                /*barva protihráče*/
+    field oppQueen = onMove ? WHITE_QUEEN : BLACK_QUEEN;    /*dáma protihráče*/
 
     if (canTake(b, opposite) || queenCanTake(b, oppQueen)) {    /*protihráč může vzít*/
         return 0;

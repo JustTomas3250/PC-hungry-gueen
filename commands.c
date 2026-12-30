@@ -10,22 +10,22 @@
 
 int evalCommand(char *c) {
     if (!strcmp(c, "pw")) {
-        return 1;
+        return CMD_PW;
     }
     if (!strcmp(c, "pb")) {
-        return 2;
+        return CMD_PB;
     }
     if (!strcmp(c, "size")) {
-        return 3;
+        return CMD_SIZE;
     }
     if (!strcmp(c, "o")) {
-        return 4;
+        return CMD_OUTPUT;
     }
     if (!strcmp(c, "i")) {
-        return 5;
+        return CMD_INPUT;
     }
 
-    return 0;
+    return CMD_NONE;
 }
 
 int parsePlayer(char *p, int *type, int *depth) {
@@ -74,7 +74,7 @@ int parseSize(char *p, int *size) {
     errno = 0;
     s = strtol(p, &end, 10);
 
-    if (!isdigit((unsigned char)p[0]) || *end != '\0' || errno == ERANGE || s < 4 || s > 26 || s % 2 != 0) {
+    if (!isdigit((unsigned char)p[0]) || *end != '\0' || errno == ERANGE || s < MIN_SIZE || s > MAX_SIZE || s % 2 != 0) {
         return 0;
     }
 

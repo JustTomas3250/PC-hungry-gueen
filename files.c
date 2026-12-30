@@ -119,7 +119,7 @@ int readFileParams(FILE *f, int pieces[], int depth[], int *size) {
             input[end - 1] = '\0';
 
             if (!parsePlayer(input + 4, &temp, &tempDepth)) {
-                return 1;
+                return CMD_PW;
             }
 
             if (pieces[0] == PLAYER_UNCHANGED) {   /*nezměnily to parametry*/
@@ -133,7 +133,7 @@ int readFileParams(FILE *f, int pieces[], int depth[], int *size) {
             input[end - 1] = '\0';
 
             if (!parsePlayer(input + 4, &temp, &tempDepth)) {
-                return 2;
+                return CMD_PB;
             }
 
             if (pieces[1] == PLAYER_UNCHANGED) {
@@ -147,7 +147,7 @@ int readFileParams(FILE *f, int pieces[], int depth[], int *size) {
             input[end - 1] = '\0';
 
             if (!parseSize(input + 6, &temp)) {
-                return 3;
+                return CMD_SIZE;
             }
 
             if (*size == SIZE_UNCHANGED) {
@@ -161,5 +161,5 @@ int readFileParams(FILE *f, int pieces[], int depth[], int *size) {
         }
     }
 
-    return ferror(f) ? 5 : -1;  /*soubor se nedá číst (např. je to složka), nebo v něm není [game]*/
+    return ferror(f) ? CMD_INPUT : -1;  /*soubor se nedá číst (např. je to složka), nebo v něm není [game]*/
 }

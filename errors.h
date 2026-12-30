@@ -1,6 +1,15 @@
 #ifndef __ERRORS__
 #define __ERRORS__
 
+typedef enum {          /*Návratové hodnoty programu podle chyby*/
+    EXIT_PLAYER = 1,    /*-pw nebo -pb*/
+    EXIT_SIZE,          /*-size*/
+    EXIT_OUTPUT,        /*-o*/
+    EXIT_INPUT,         /*-i*/
+    EXIT_MOVE = 10,     /*neplatný tah v souboru*/
+    EXIT_OTHER = 100    /*nespecifikované ukončení programu*/
+} errorNums;
+
 /**
  * @brief zpracuje errory chybných parametrů a vypíše příslušný error
  * 

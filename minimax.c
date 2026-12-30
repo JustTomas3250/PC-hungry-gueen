@@ -66,7 +66,7 @@ int minimax(board *b, int depth, int pieces, int draw, int alpha, int beta) {
         return pieces ? -EVAL_WIN : EVAL_WIN;
     }
 
-    if (draw >= 2 * b->size * b->size) {    /*remíza*/
+    if (draw >= DRAW_LIMIT(b->size)) {    /*remíza*/
         return 0;
     }
 
@@ -176,20 +176,20 @@ int evalPosition(board *b) {
 }
 
 int getAllPositions(board *b, int pieces, positionsT **list) {
-    field man = pieces ? BLACK : WHITE;             /*normální kámen daného hráče*/
-    field queen = man + 2;                          /*dáma daného hráče*/
-    int queenTake = queenCanTake(b, queen);         /*musí brát dámou*/
-    int manTake = !queenTake && canTake(b, man);    /*musí brát kamenem*/
-    int step = pieces ? -1 : 1;                     /*směr procházení plochy (černý pozpátku)*/
-    int cells = b->size * b->size;                  /*počet políček na hrací ploše*/
-    int k, i, j;                                    /*pomocné proměnné pro cykly*/
-    int index;                                      /*pomocná proměnná pro správný směr procházení*/
-    int dist;                                       /*horizontální vzdálenost od místa figurky (na každé řádce jsou 2 potenciální místa, kam může figurka jít)*/
-    int ok;                                         /*možný tah*/
-    int from[2];                                    /*odkud figurka jde*/
-    int to[2];                                      /*kam figurka jde*/
-    field piece;                                    /*co je na daném políčku*/
-    positionsT **tail = list;                       /*kam se připojí další tah*/
+    field man = pieces ? BLACK : WHITE;                 /*normální kámen daného hráče*/
+    field queen = pieces ? BLACK_QUEEN : WHITE_QUEEN;   /*dáma daného hráče*/
+    int queenTake = queenCanTake(b, queen);             /*musí brát dámou*/
+    int manTake = !queenTake && canTake(b, man);        /*musí brát kamenem*/
+    int step = pieces ? -1 : 1;                         /*směr procházení plochy (černý pozpátku)*/
+    int cells = b->size * b->size;                      /*počet políček na hrací ploše*/
+    int k, i, j;                                        /*pomocné proměnné pro cykly*/
+    int index;                                          /*pomocná proměnná pro správný směr procházení*/
+    int dist;                                           /*horizontální vzdálenost od místa figurky (na každé řádce jsou 2 potenciální místa, kam může figurka jít)*/
+    int ok;                                             /*možný tah*/
+    int from[2];                                        /*odkud figurka jde*/
+    int to[2];                                          /*kam figurka jde*/
+    field piece;                                        /*co je na daném políčku*/
+    positionsT **tail = list;                           /*kam se připojí další tah*/
 
     *list = NULL;
 

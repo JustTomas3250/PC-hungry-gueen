@@ -1,6 +1,19 @@
 #ifndef __COMMANDS__
 #define __COMMANDS__
 
+#define MIN_SIZE    4   /*minimální velikost plochy*/
+#define MAX_SIZE    26  /*maximální velikost plochy*/
+
+typedef enum {          /*čísla příkazů (podle nich se vypisují i chyby)*/
+    CMD_NONE = 0,       /*neexistující příkaz*/
+    CMD_PW,             /*-pw*/
+    CMD_PB,             /*-pb*/
+    CMD_SIZE,           /*-size*/
+    CMD_OUTPUT,         /*-o*/
+    CMD_INPUT,          /*-i*/
+    CMD_MOVE = 10       /*neplatný tah v souboru*/
+} commandType;
+
 /**
  * @brief zpracuje vstupní příkazy
  * 

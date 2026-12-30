@@ -9,6 +9,12 @@
 #include "files.h"
 #include "minimax.h"
 
+/*možnosti konce hry*/
+#define GAME_RUNNING    0   /*hra stále běží*/
+#define GAME_QUIT       1   /*byl použit příkaz "quit"*/
+#define GAME_WIN        2   /*vyhrál jeden z hráčů*/
+#define GAME_DRAW       3   /*nastala remíza*/
+
 int main(int argc, char *argv[]) {
     int pieces[] = {PLAYER_UNCHANGED, PLAYER_UNCHANGED};    /*kdo má jaké figurky (pozice 0: bílé figurky, 1: černé figurky) (0 => člověk, 1 => minimax)*/
     int depth[] = {DEFAULT_DEPTH, DEFAULT_DEPTH};           /*hloubka minimaxu (pozice 0: bílé figurky, 1: černé figurky)*/
@@ -30,7 +36,7 @@ int main(int argc, char *argv[]) {
     int onMove = 0;                                         /*kdo je na tahu (0 => bílý, 1 => černý)*/
     int playOut;                                            /*výstupní hodnota po tahu (vysvětleno v game.h)*/
     char command[BUFFER_SIZE];                              /*input příkazu od uživatele (také pro zapisování příkazů do souboru)*/
-    int gameEnd = 0;                                        /*konec programu (1 => příkaz "quit", 2 => výhra jednoho z hráčů, 3 => remíza)*/
+    int gameEnd = GAME_RUNNING;                             /*konec programu*/
     int drawMoves = 0;                                      /*počet pohybů bez proměny v dámu nebo braní*/
     int maxDrawMoves;                                       /*po tomto počtu tahů bez proměny v dámu nebo braní je hra remíza*/
     unsigned char *ci;                                      /*pomocná proměnná pro přepsaní řetězce na malá písmena*/
@@ -51,29 +57,29 @@ int main(int argc, char *argv[]) {
 
             param = argv[++i];
 
-            if (commandNum < 4) {   /*cesta k souboru je case-sensitive*/
+            if (commandNum != CMD_OUTPUT && commandNum != CMD_INPUT) {   /*cesta k souboru je case-sensitive*/
                 for (ci = (unsigned char *)param; *ci; ++ci) {  /*case-insensitive*/
                     *ci = (unsigned char)tolower(*ci);
                 }
             }
 
             switch (commandNum) {   /*zpracování parametrů příkazů*/
-                case 1: /*pw*/
+                case CMD_PW: /*pw*/
                     if (!parsePlayer(param, &pieces[0], &depth[0])) {
                         paramError = commandNum;
                     }
                     break;
-                case 2: /*pb*/
+                case CMD_PB: /*pb*/
                     if (!parsePlayer(param, &pieces[1], &depth[1])) {
                         paramError = commandNum;
                     }
                     break;
-                case 3: /*size*/
+                case CMD_SIZE: /*size*/
                     if (!parseSize(param, &size)) {
                         paramError = commandNum;
                     }
                     break;
-                case 4: /*o*/
+                case CMD_OUTPUT: /*o*/
                     outputTest = fopen(param, "ab");
                     if (!outputTest) {  /*nastala chyba*/
                         paramError = commandNum;
@@ -82,7 +88,7 @@ int main(int argc, char *argv[]) {
                     fclose(outputTest);
                     outputFile = param;
                     break;
-                case 5: /*i*/
+                case CMD_INPUT: /*i*/
                     if (inputFile) {    /*-i bylo zadáno vícekrát, platí poslední*/
                         fclose(inputFile);
                     }
@@ -130,7 +136,7 @@ int main(int argc, char *argv[]) {
         if (inputFile) {
             fclose(inputFile);
         }
-        return EXIT_FAILURE;
+        return EXIT_OTHER;
     }
 
     c = initCommands();
@@ -141,10 +147,10 @@ int main(int argc, char *argv[]) {
             fclose(inputFile);
         }
         freeBoard(b);
-        return EXIT_FAILURE;
+        return EXIT_OTHER;
     }
 
-    maxDrawMoves = 2 * size * size;
+    maxDrawMoves = DRAW_LIMIT(size);
 
     /*nahrání tahů ze souboru*/
     if (fileError == 0) {   /*v souboru je [game]*/
@@ -158,22 +164,22 @@ int main(int argc, char *argv[]) {
 
             play(onMove, b, command, &playOut, &drawMoves);
 
-            if (playOut == 0) { /*příkaz "quit"*/
-                gameEnd = 1;
+            if (playOut == PLAY_QUIT) { /*příkaz "quit"*/
+                gameEnd = GAME_QUIT;
                 break;
             }
-            else if (playOut == 1) {    /*neplatný příkaz*/
+            else if (playOut == PLAY_INVALID) {    /*neplatný příkaz*/
                 fclose(inputFile);
                 freeBoard(b);
                 freeCommands(c);
-                return paramsError(10);
+                return paramsError(CMD_MOVE);
             }
-            else if (playOut == 2) {    /*příkaz "save"*/
+            else if (playOut == PLAY_SAVE) {    /*příkaz "save"*/
                 if (!saveFile(c, outputFile, pieces, size, depth)) {
                     fclose(inputFile);
                     freeBoard(b);
                     freeCommands(c);
-                    return paramsError(4);
+                    return paramsError(CMD_OUTPUT);
                 }
                 continue;
             }
@@ -182,11 +188,11 @@ int main(int argc, char *argv[]) {
             }
 
             if (checkWin(b, onMove) || checkNoMoves(b, onMove)) {  /*soupeř nemá kámen, nebo tah*/
-                gameEnd = 2;
+                gameEnd = GAME_WIN;
                 break;
             }
             else if (drawMoves >= maxDrawMoves) {   /*překročení počtu tahů bez braní, nebo proměny*/
-                gameEnd = 3;
+                gameEnd = GAME_DRAW;
                 break;
             }
 
@@ -201,7 +207,7 @@ int main(int argc, char *argv[]) {
 
     printBoard(b);
 
-    while (!gameEnd) { /*1 cyklus = 1 tah*/
+    while (gameEnd == GAME_RUNNING) { /*1 cyklus = 1 tah*/
         if (pieces[onMove] == PLAYER_HUMAN) {  /*hraje člověk*/
             printCommandLine(PLAYER_HUMAN, onMove);
 
@@ -211,17 +217,17 @@ int main(int argc, char *argv[]) {
 
             play(onMove, b, command, &playOut, &drawMoves);
 
-            if (playOut == 0) { /*příkaz "quit"*/
-                gameEnd = 1;
+            if (playOut == PLAY_QUIT) { /*příkaz "quit"*/
+                gameEnd = GAME_QUIT;
                 break;
             }
-            else if (playOut == 1) {    /*neplatný příkaz*/
+            else if (playOut == PLAY_INVALID) {    /*neplatný příkaz*/
                 printf("Invalid move!\n");
                 continue;
             }
-            else if (playOut == 2) {    /*příkaz "save"*/
+            else if (playOut == PLAY_SAVE) {    /*příkaz "save"*/
                 if (!saveFile(c, outputFile, pieces, size, depth)) {
-                    paramsError(4);
+                    paramsError(CMD_OUTPUT);
                 }
                 continue;
             }
@@ -236,7 +242,7 @@ int main(int argc, char *argv[]) {
                 printf("\nFailed to find minimax move\n");
                 freeBoard(b);
                 freeCommands(c);
-                return EXIT_FAILURE;
+                return EXIT_OTHER;
             }
 
             moveToCommand(b, from, to, command);
@@ -249,26 +255,26 @@ int main(int argc, char *argv[]) {
         printBoard(b);
 
         if (checkWin(b, onMove) || checkNoMoves(b, onMove)) {  /*soupeř nemá kámen, nebo tah*/
-            gameEnd = 2;
+            gameEnd = GAME_WIN;
             break;
         }
         else if (drawMoves >= maxDrawMoves) {   /*překročení počtu tahů bez braní, nebo proměny*/
-            gameEnd = 3;
+            gameEnd = GAME_DRAW;
             break;
         }
 
         onMove = !onMove;
     }
 
-    if (gameEnd > 1) {  /*pokud je hra dohrána, uloží se*/
+    if (gameEnd == GAME_WIN || gameEnd == GAME_DRAW) {  /*pokud je hra dohrána, uloží se*/
         saveFile(c, outputFile, pieces, size, depth);
     }
 
     switch (gameEnd) {   /*výpis konce programu*/
-        case 2: /*výhra*/
+        case GAME_WIN: /*výhra*/
             printf("%s wins!\n", onMove ? "White" : "Black");
             break;  
-        case 3: /*remíza*/
+        case GAME_DRAW: /*remíza*/
             printf("Draw!\n");
             break;
     }

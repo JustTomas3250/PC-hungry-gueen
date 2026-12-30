@@ -2,26 +2,27 @@
 #include <stdlib.h>
 
 #include "errors.h"
+#include "commands.h"
 
 int paramsError(int c) {
     switch (c) {
-        case 1: /*pw*/
-        case 2: /*pb*/
+        case CMD_PW: /*pw*/
+        case CMD_PB: /*pb*/
             printf("Invalid player description!\n");
-            return 1;
-        case 3: /*size*/
+            return EXIT_PLAYER;
+        case CMD_SIZE: /*size*/
             printf("Invalid board size!\n");
-            return 2;
-        case 4: /*o*/
+            return EXIT_SIZE;
+        case CMD_OUTPUT: /*o*/
             printf("Invalid output file destination!\n");
-            return 3;
-        case 5: /*i*/
+            return EXIT_OUTPUT;
+        case CMD_INPUT: /*i*/
             printf("Invalid input file!\n");
-            return 4;
-        case 10:/*neplatný tah při načítání ze souboru*/
+            return EXIT_INPUT;
+        case CMD_MOVE:/*neplatný tah při načítání ze souboru*/
             printf("Invalid move!\n");
-            return 10;
+            return EXIT_MOVE;
     }
 
-    return -1;
+    return EXIT_OTHER;
 }
